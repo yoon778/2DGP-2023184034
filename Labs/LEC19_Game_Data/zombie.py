@@ -325,6 +325,31 @@ class Zombie:
             # print(snapshot)  # [LEC19] 좀비가 여러 마리라 출력은 끈다.
             self.bt_snapshot = snapshot
 
+    def __getstate__(self):
+        return {
+            'name': self.name, 'size': self.size, 'x': self.x, 'y': self.y,
+            'loc_no': self.loc_no, 'dir': self.dir, 'state': self.state,
+            'frame': self.frame, 'ball_count': self.ball_count,
+            'tx': self.tx, 'ty': self.ty,
+        }
+
+    def __setstate__(self, saved):
+        direction, state, frame = saved['dir'], saved['state'], saved['frame']
+        ball_count, tx, ty = saved['ball_count'], saved['tx'], saved['ty']
+        target = (int(tx), int(ty)) if tx is not None and ty is not None else None
+        # 생성자가 이미지, 행동 트리, 이 좀비 전용 블랙보드를 다시 준비한다.
+        self.__init__(saved['name'], saved['x'], saved['y'], saved['size'], saved['loc_no'])
+        self.dir, self.state, self.frame = direction, state, frame
+        self.ball_count, self.tx, self.ty = ball_count, tx, ty
+        if target is not None:
+            self.blackboard.target = target
+
+    def release_blackboard(self):
+        for node in self.bt.root.iterate():
+            for client in node.blackboards:
+                client.unregister()
+        self.blackboard.unregister()
+
     def draw(self):
         image = Zombie.images[self.state][int(self.frame)]
         if math.cos(self.dir) < 0:  # 왼쪽을 향하고 있으면 좌우 반전

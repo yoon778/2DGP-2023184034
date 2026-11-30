@@ -85,6 +85,22 @@ class Boy:
         )
 
 
+    def __getstate__(self):
+        # 이미지와 상태 머신은 불러올 때 다시 만든다.
+        return {
+            'x': self.x, 'y': self.y, 'face_dir': self.face_dir,
+            'state': self.state, 'frame': self.frame, 'ball_count': self.ball_count,
+            'xdir': self.xdir, 'ydir': self.ydir,
+        }
+
+    def __setstate__(self, saved):
+        self.__init__()
+        self.x, self.y = saved['x'], saved['y']
+        self.face_dir, self.ball_count = saved['face_dir'], saved['ball_count']
+        self.xdir, self.ydir = saved['xdir'], saved['ydir']
+        self.machine.set_state(saved['state'])
+        self.frame = saved['frame']
+
     def on_enter_IDLE(self):
         self.states['IDLE'].enter(self)
 
@@ -106,6 +122,9 @@ class Boy:
         else:
             self.pressed_keys.discard(event.key)
 
+        self.update_direction()
+
+    def update_direction(self):
         self.xdir = int(SDLK_RIGHT in self.pressed_keys) - int(SDLK_LEFT in self.pressed_keys)
         self.ydir = int(SDLK_UP in self.pressed_keys) - int(SDLK_DOWN in self.pressed_keys)
 
