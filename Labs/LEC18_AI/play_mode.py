@@ -6,6 +6,7 @@ from ground import Ground
 from boy import Boy
 from ball import Ball
 from zombie import Zombie
+from blackboard_view import BlackboardView
 
 
 def handle_events():
@@ -32,8 +33,9 @@ def init():
     common.boy = Boy()
     game_world.add_oject(common.boy)
 
-    zombie = Zombie(300, 300)
+    zombie = Zombie(300, 300, behavior='chase_or_patrol')
     game_world.add_oject(zombie)
+    game_world.add_oject(BlackboardView(), 2)
 
     game_world.add_collision_pair('boy:ball', common.boy, None)
     game_world.add_collision_pair('zombie:ball', zombie, None)
