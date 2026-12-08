@@ -138,7 +138,7 @@ footer{font-size:14px;color:var(--mute)}
 </header>
 
 <nav><div class="scroll" id="nav">
-<a href="#py">파이썬</a><a href="#dev">개발·Git</a><a href="#pico">pico2d</a><a href="#anim">애니메이션</a><a href="#input">입력</a><a href="#obj">오브젝트</a><a href="#ctrl">컨트롤러</a><a href="#world">게임월드</a><a href="#fw">프레임워크</a><a href="#time">시간</a><a href="#col">충돌</a><a href="#ai">AI</a><a href="#data">데이터</a><a href="#quiz">모의 퀴즈</a>
+<a href="#py">파이썬</a><a href="#dev">개발·Git</a><a href="#pico">pico2d</a><a href="#anim">애니메이션</a><a href="#input">입력</a><a href="#obj">오브젝트</a><a href="#ctrl">컨트롤러</a><a href="#world">게임월드</a><a href="#fw">프레임워크</a><a href="#time">시간</a><a href="#col">충돌</a><a href="#ai">AI</a><a href="#fsmbt">★상태·FSM·BT</a><a href="#data">데이터</a><a href="#quiz">모의 퀴즈</a>
 <span class="prog" id="prog">외운 단원 0/13</span>
 </div></nav>
 
@@ -725,6 +725,136 @@ bb.target = (500, 50)          <span class="c"># 쓰기는 WRITE 등록 필요</
 </div>
 </div></section>
 
+<section class="band" id="fsmbt"><div class="wrap">
+<div class="head"><div><h2>시험 집중: 상태 다이어그램 · FSM · BT 개념 정리</h2><span class="tag">LEC12~13, 18</span></div><label class="done"><input type="checkbox" data-k="fsmbt">외웠음</label></div>
+<p class="key warn"><strong>출제 예상</strong> 상태 다이어그램 읽기/그리기, FSM과 BT 비교, Sequence/Selector 결과 추적, memory, 용어 정의가 섞여 나올 가능성이 큼</p>
+
+<h3>1. 상태 다이어그램 구성 요소</h3>
+<div class="tw"><table>
+<thead><tr><th>요소</th><th>모양</th><th>의미</th></tr></thead>
+<tbody>
+<tr><td>상태 State</td><td>둥근 사각형</td><td>객체가 머무는 조건. 같은 입력도 상태마다 반응이 다름</td></tr>
+<tr><td>초기 상태</td><td>검은 점 → 화살표</td><td>시작 상태 (예: IDLE)</td></tr>
+<tr><td>전이 Transition</td><td>화살표</td><td>상태 A에서 상태 B로 이동</td></tr>
+<tr><td>이벤트 Event</td><td>화살표 위 글자</td><td>전이를 일으키는 사건 (키 입력, TIME_OUT)</td></tr>
+<tr><td>Entry / Exit / Do</td><td>상태 안쪽 글자</td><td>들어갈 때 1회 / 나갈 때 1회 / 머무는 동안 계속</td></tr>
+<tr><td>종료 상태</td><td>이중 원</td><td>끝 (게임 캐릭터에는 보통 없음)</td></tr>
+</tbody></table></div>
+
+<h3>2. 그림: 소년 상태 다이어그램</h3>
+<svg viewBox="0 0 640 230" style="width:100%;max-width:640px;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px" role="img" aria-label="IDLE SLEEP RUN 상태 다이어그램">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ar)">
+<path d="M30 60 L70 100"/>
+<path d="M210 90 C260 60 330 60 390 90"/>
+<path d="M390 120 C330 150 260 150 210 120"/>
+<path d="M140 130 L140 175"/>
+<path d="M200 190 C300 215 420 215 470 135"/>
+</g>
+<g fill="currentColor" stroke="none"><circle cx="28" cy="56" r="6"/></g>
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="70" y="80" width="140" height="50" rx="12"/><rect x="390" y="80" width="140" height="50" rx="12"/><rect x="70" y="175" width="140" height="40" rx="12"/>
+</g>
+<g fill="currentColor" text-anchor="middle">
+<text x="140" y="110" font-weight="700">IDLE</text><text x="460" y="110" font-weight="700">RUN</text><text x="140" y="200" font-weight="700">SLEEP</text>
+<text x="300" y="58">좌/우 키 누름</text><text x="300" y="170">좌/우 키 모두 뗌</text>
+<text x="215" y="153" text-anchor="start">5초 경과</text><text x="340" y="228">좌/우 키 누름 (SLEEP→RUN)</text>
+<text x="60" y="35" text-anchor="start">시작</text>
+</g></svg>
+<p>읽는 법: <code>[현재 상태] --이벤트--&gt; [다음 상태]</code>. 위 그림의 SPACE(SLEEP→IDLE, 공 발사)는 생략했으니 실습 코드 전이표와 같이 볼 것</p>
+
+<div class="cols">
+<div>
+<h3>3. FSM 핵심 개념</h3>
+<ul class="pts">
+<li>어느 순간에도 <strong>활성 상태는 딱 하나</strong> (유한 개의 상태)</li>
+<li>구성: 상태 집합 + 이벤트 + 전이 규칙 + 초기 상태</li>
+<li>전이표: <code>{현재상태: {이벤트: 다음상태}}</code> → 화살표 하나 = 표의 한 칸</li>
+<li>표에 없는 (상태, 이벤트) 조합은 <strong>무시</strong>(상태 유지)</li>
+<li>Entry는 들어갈 때 1회(방향·시작시간 설정), Do는 매 프레임(이동·애니메이션), Exit은 나갈 때 1회(정리)</li>
+<li>장점: 직관적, 구현 쉬움 / 단점: 상태가 늘면 전이가 폭발 (N개면 최대 N×(N-1)개)</li>
+<li>해결: <strong>HFSM</strong>(계층형 FSM, 상태 안에 하위 상태 묶기) 또는 BT</li>
+<li>상태 머신 없이 if문만 쓰면 키 조합마다 조건이 얽혀 버그가 늘어남</li>
+</ul>
+</div>
+<div>
+<h3>4. BT 핵심 개념</h3>
+<ul class="pts">
+<li>상태를 기억하지 않고 <strong>매 tick 루트부터</strong> 평가해 지금 할 행동을 고름</li>
+<li>노드 3종: <strong>Composite</strong>(Sequence, Selector), <strong>Leaf</strong>(Action, Condition), (Decorator: 자식 결과를 가공)</li>
+<li>반환: SUCCESS / FAILURE / RUNNING</li>
+<li>Condition은 RUNNING을 반환하지 않음, Action은 셋 다 가능</li>
+<li>자식 순서 = 우선순위 (왼쪽이 높음)</li>
+<li>Blackboard로 노드끼리 데이터 공유</li>
+<li>장점: 모듈화·재사용·우선순위 표현 / 단점: 구조 설계와 디버깅 도구 필요</li>
+</ul>
+</div>
+</div>
+
+<h3>5. Sequence vs Selector 결과 표</h3>
+<div class="tw"><table>
+<thead><tr><th></th><th>Sequence (AND)</th><th>Selector (OR)</th></tr></thead>
+<tbody>
+<tr><td>비유</td><td>"순서대로 전부 해야 함"</td><td>"안 되면 다음 방법"</td></tr>
+<tr><td>자식이 FAILURE</td><td><strong>즉시 FAILURE</strong> (중단)</td><td>다음 자식으로 넘어감</td></tr>
+<tr><td>자식이 SUCCESS</td><td>다음 자식으로 넘어감</td><td><strong>즉시 SUCCESS</strong> (중단)</td></tr>
+<tr><td>자식이 RUNNING</td><td>RUNNING 반환 (거기서 멈춤)</td><td>RUNNING 반환 (거기서 멈춤)</td></tr>
+<tr><td>모든 자식 처리 후</td><td>전부 SUCCESS → SUCCESS</td><td>전부 FAILURE → FAILURE</td></tr>
+<tr><td>조건 검사 용도</td><td>[조건, 행동] 묶기: 조건이 거짓이면 행동 안 함</td><td>[행동1, 행동2, 기본값] 우선순위 선택</td></tr>
+</tbody></table></div>
+
+<h3>6. 결과 추적 연습</h3>
+<div class="cols">
+<div>
+<div class="bt">
+<div class="node sel">Selector A</div>
+<div class="kids">
+<div class="sub"><div class="node seq">Sequence B</div><div class="kids"><div class="node leaf">C1 (Cond)</div><div class="node leaf">Act1</div></div></div>
+<div class="node leaf">Act2</div>
+</div></div>
+</div>
+<div>
+<ul class="pts">
+<li>C1=FAILURE → B는 Act1을 <strong>실행하지 않고</strong> FAILURE → A는 Act2 실행</li>
+<li>C1=SUCCESS, Act1=RUNNING → B=RUNNING → A=RUNNING (Act2는 실행 안 됨)</li>
+<li>C1=SUCCESS, Act1=SUCCESS → B=SUCCESS → A=SUCCESS (Act2 실행 안 됨)</li>
+<li>C1=FAILURE, Act2=FAILURE → A=FAILURE</li>
+</ul>
+</div>
+</div>
+
+<h3>7. memory 차이</h3>
+<div class="tw"><table>
+<thead><tr><th></th><th>memory=False</th><th>memory=True</th></tr></thead>
+<tbody>
+<tr><td>다음 tick 시작점</td><td>항상 첫 자식부터</td><td>RUNNING이던 자식부터 이어서</td></tr>
+<tr><td>앞쪽 조건</td><td>매 tick 다시 확인</td><td>다시 확인 안 함</td></tr>
+<tr><td>수업 예</td><td>Chase: 소년이 멀어지면 바로 추적 중단</td><td>Wander: 목표 정하고 도착할 때까지 유지</td></tr>
+</tbody></table></div>
+
+<h3>8. FSM vs BT 한눈에</h3>
+<div class="tw"><table>
+<thead><tr><th>항목</th><th>FSM</th><th>BT</th></tr></thead>
+<tbody>
+<tr><td>기억</td><td>현재 상태를 기억</td><td>상태 없이 매 tick 루트부터</td></tr>
+<tr><td>변화 방식</td><td>이벤트로 상태 전이</td><td>트리를 훑어 실행할 노드 선택</td></tr>
+<tr><td>우선순위</td><td>전이 조건 곳곳에 흩어짐</td><td>자식 순서로 한눈에 표현</td></tr>
+<tr><td>확장</td><td>상태 추가 시 전이 폭발</td><td>가지(서브트리) 추가·재사용</td></tr>
+<tr><td>수업 예</td><td>Boy IDLE/RUN/SLEEP</td><td>Zombie Chase or Wander</td></tr>
+</tbody></table></div>
+
+<h3>9. 헷갈리기 쉬운 용어</h3>
+<div class="tw"><table>
+<tbody>
+<tr><th>Action vs Condition</th><td>Action은 행동(RUNNING 가능), Condition은 검사(SUCCESS/FAILURE만)</td></tr>
+<tr><th>RUNNING</th><td>아직 끝나지 않음. 다음 tick에도 이어서 실행</td></tr>
+<tr><th>tick</th><td>루트부터 한 번 평가하는 것. <code>bt.tick()</code>을 update()마다 호출</td></tr>
+<tr><th>Event vs State</th><td>이벤트는 순간적 사건(키 누름), 상태는 지속되는 조건(RUN)</td></tr>
+<tr><th>Entry/Exit vs Do</th><td>Entry·Exit은 1회, Do는 머무는 동안 매 프레임</td></tr>
+<tr><th>Sense-Think-Act</th><td>게임 AI 루프: 감지 → 판단 → 행동</td></tr>
+</tbody></table></div>
+</div></section>
+
 <section class="band" id="data"><div class="wrap">
 <div class="head"><div><h2>게임 데이터: 저장과 불러오기</h2><span class="tag">LEC19 실습 코드</span></div><label class="done"><input type="checkbox" data-k="data">외웠음</label></div>
 <div class="cols">
@@ -915,7 +1045,25 @@ const Q=[
 ['데이터','pickle로 Boy를 저장할 때 이미지를 빼고 필요한 값만 남기는 메서드는?',['__init__','__getstate__','__repr__','__del__'],1,'복원은 __setstate__'],
 ['데이터','pickle.dump로 파일을 열 때 모드는?',["'r'","'w'","'wb'","'a'"],2,'바이너리 쓰기, 읽기는 rb'],
 ['데이터','TOML의 dict 하나를 Zombie(name=..., x=...)로 넘기는 문법은?',['Zombie(*data)','Zombie(**data)','Zombie(data[])','Zombie(&data)'],1,'** 는 dict를 키워드 인자로 풀기'],
-['데이터','남이 만든 pickle 파일을 그대로 load하면 위험한 이유는?',['느려서','임의 코드가 실행될 수 있어서','용량이 커서','텍스트라서'],1,'find_class로 허용 클래스만 복원']
+['데이터','남이 만든 pickle 파일을 그대로 load하면 위험한 이유는?',['느려서','임의 코드가 실행될 수 있어서','용량이 커서','텍스트라서'],1,'find_class로 허용 클래스만 복원'],
+['FSM·BT','상태 다이어그램에서 화살표 위에 적는 것은?',['상태 이름','전이를 일으키는 이벤트(조건)','변수 값','파일명'],1,'화살표 = 전이, 글자 = 이벤트'],
+['FSM·BT','상태 다이어그램에서 검은 점에서 나오는 화살표가 가리키는 것은?',['종료 상태','초기 상태','이벤트','Do activity'],1,'시작 상태 표시'],
+['FSM·BT','Entry action이 실행되는 시점은?',['상태에 있는 동안 매 프레임','상태에 들어갈 때 한 번','상태를 나갈 때 한 번','프로그램 종료 시'],1,'나갈 때는 Exit, 머무는 동안은 Do'],
+['FSM·BT','FSM에서 어느 순간에 활성인 상태의 개수는?',['0개','정확히 1개','2개 이상','상태 수만큼'],1,'한 번에 하나의 상태'],
+['FSM·BT','전이표에 없는 (상태, 이벤트) 조합이 들어오면?',['예외 발생','무시되고 상태 유지','초기 상태로 복귀','종료'],1,'정의한 전이만 동작'],
+['FSM·BT','FSM의 전이 폭발을 줄이는 방법으로 알맞은 것은?',['상태를 더 늘린다','HFSM 또는 BT 사용','if문으로 바꾼다','전이를 숨긴다'],1,'계층형 FSM, 행동 트리'],
+['FSM·BT','Sequence의 자식 중 하나가 FAILURE를 반환하면?',['다음 자식 실행','즉시 FAILURE 반환하고 중단','SUCCESS 반환','RUNNING 반환'],1,'Sequence는 AND'],
+['FSM·BT','Selector의 자식 중 하나가 SUCCESS를 반환하면?',['다음 자식 실행','즉시 SUCCESS 반환하고 중단','FAILURE 반환','처음부터 다시'],1,'Selector는 OR, 처음 성공에서 멈춤'],
+['FSM·BT','Sequence가 SUCCESS를 반환하려면?',['자식 하나가 SUCCESS','모든 자식이 SUCCESS','마지막 자식만 SUCCESS','RUNNING 자식 존재'],1,'AND'],
+['FSM·BT','Selector가 FAILURE를 반환하는 경우는?',['첫 자식이 FAILURE','모든 자식이 FAILURE','마지막 자식이 SUCCESS','자식이 RUNNING'],1,'하나도 성공하지 못함'],
+['FSM·BT','Condition 노드가 반환할 수 없는 값은?',['SUCCESS','FAILURE','RUNNING','모두 가능'],2,'조건 검사는 즉시 결과가 나옴'],
+['FSM·BT','Selector[ Sequence[Cond=FAILURE, Act1], Act2 ]에서 실행되는 행동은?',['Act1만','Act2만','Act1, Act2 모두','없음'],1,'Cond 실패 → Sequence 실패 → Act2'],
+['FSM·BT','Sequence[Cond=SUCCESS, Act=RUNNING]의 결과는?',['SUCCESS','FAILURE','RUNNING','INVALID'],2,'RUNNING 자식이 있으면 RUNNING'],
+['FSM·BT','memory=False인 Sequence의 특징은?',['RUNNING 자식부터 이어서 실행','매 tick 첫 자식부터 다시 평가','한 번만 실행','Blackboard 사용'],1,'조건을 매번 재확인'],
+['FSM·BT','FSM과 BT의 차이로 옳은 것은?',['BT가 현재 상태를 기억한다','FSM은 현재 상태를 기억하고 BT는 매 tick 루트부터 평가','둘은 같다','FSM에는 우선순위가 없다'],1,'핵심 차이'],
+['FSM·BT','BT에서 자식 노드의 왼쪽→오른쪽 순서가 뜻하는 것은?',['실행 시간','우선순위','메모리 크기','깊이'],1,'왼쪽이 높은 우선순위'],
+['FSM·BT','게임 AI의 기본 루프 순서는?',['Act → Think → Sense','Sense → Think → Act','Think → Sense → Act','Sense → Act → Think'],1,'감지, 판단, 행동'],
+['FSM·BT','상태 다이어그램에서 Do activity는?',['들어갈 때 한 번','상태에 있는 동안 계속 수행','나갈 때 한 번','전이 조건'],1,'update마다 반복']
 ];
 const ans=store.get('2dgp-quiz2')||{};
 let cat='all',wrong=false;
