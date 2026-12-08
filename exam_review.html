@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2DGP 시험 정리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study: clear, dense, friendly
+   IDEA a level map of the course game: sky, grass strip, the boy sprite walking through stages LEC02 to LEC19
+   PICTURE the live game loop (events, update, draw, delay) ticking with frame_time, boy running on grass
+   COLOUR sky blue ground on first screen, grass green support, ball yellow accent, dark soil ink
+   TYPE Do Hyeon display + Noto Sans KR text + JetBrains Mono code
+   LAYOUT title and scope across the top, loop picture full width below; phone stacks title, loop, nav */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#18231b,#e8efe9);--mute:light-dark(#506055,#9fb0a5);--sky:light-dark(#a9dcff,#12243a);--sky2:light-dark(#dff2ff,#0c1828);--grass:light-dark(#3f8f3a,#2f7a2c);--grass2:light-dark(#62b34f,#3f9a39);--soil:light-dark(#7a4b25,#5a361a);--ball:#ffcc33;--hot:#ff6f59;--card:light-dark(#f4f8f3,#17222b);--line:light-dark(#d6e2d6,#26343f);--code:light-dark(#10202a,#0a121a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,56px)}
+h2{font-size:clamp(28px,4vw,38px);margin-bottom:6px}
+h3{font-size:22px;margin:22px 0 8px}
+p{margin:8px 0;max-width:72ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:linear-gradient(var(--sky2),var(--sky));padding-bottom:0}
+.hero .lead{font-size:17px;color:var(--ink);margin-top:10px}
+.scope{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:0;list-style:none}
+.scope li{background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-size:14px;white-space:nowrap}
+.loop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:26px 0 0;align-items:stretch}
+.st{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:12px;transition:transform .15s,border-color .15s;position:relative}
+.st b{font-family:"JetBrains Mono",monospace;font-size:15px;display:block}
+.st span{font-size:14px;color:var(--mute)}
+.st.on{border-color:var(--grass);transform:translateY(-4px);box-shadow:0 4px 0 var(--grass)}
+.st:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:40%;font-weight:800;color:var(--grass)}
+.meter{display:flex;flex-wrap:wrap;gap:8px 20px;margin:14px 0 0;font-family:"JetBrains Mono",monospace;font-size:14px}
+.meter output{font-weight:600}
+.field{position:relative;height:110px;margin-top:18px;overflow:hidden}
+.field .grass{position:absolute;left:0;right:0;bottom:0;height:46px;background:repeating-linear-gradient(90deg,var(--grass) 0 18px,var(--grass2) 18px 36px);border-top:6px solid var(--grass2)}
+.field .soil{position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--soil)}
+#boy{position:absolute;bottom:40px;left:0;width:60px;height:64px}
+.ballf{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--ball);bottom:50px;box-shadow:inset -3px -3px 0 #d9a400}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1340px;margin:0 auto;align-items:center}
+nav a{flex:none;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:var(--card);outline:2px solid var(--grass)}
+nav .prog{flex:none;margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap;padding-left:10px}
+section{border-bottom:1px solid var(--line)}
+section:nth-of-type(even){background:var(--card)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.tag{font-size:14px;color:var(--mute)}
+.done{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:44px}
+.done input{width:20px;height:20px;accent-color:var(--grass)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
+.key{border-left:4px solid var(--ball);background:color-mix(in srgb,var(--ball) 14%,transparent);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.key strong{color:var(--ink)}
+.warn{border-left-color:var(--hot);background:color-mix(in srgb,var(--hot) 12%,transparent)}
+ul.pts{padding-left:20px;margin:6px 0}
+ul.pts li{margin:4px 0}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:color-mix(in srgb,var(--grass) 12%,transparent);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.cb{position:relative;margin:10px 0}
+pre{overflow-x:auto;background:var(--code);color:#e6f2ea;border-radius:10px;padding:14px 16px;margin:0;font:14px/1.55 "JetBrains Mono",monospace}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.cp{position:absolute;top:6px;right:6px;font:13px "Noto Sans KR",sans-serif;background:#2a3d48;color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;min-height:32px}
+.cp:focus-visible{outline:2px solid var(--ball)}
+.c{color:#8fb59a}.k{color:#ffcc33}.s{color:#9fd8ff}
+.tw{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:color-mix(in srgb,var(--grass) 14%,transparent)}
+td code{white-space:nowrap}
+.sheet{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:12px}
+.grid8{display:grid;grid-template-columns:auto repeat(8,minmax(0,1fr));gap:3px;font:12px "JetBrains Mono",monospace}
+.grid8 div{aspect-ratio:1;border-radius:4px;background:color-mix(in srgb,var(--grass) 16%,var(--bg));display:grid;place-items:center;color:var(--mute)}
+.grid8 .rl{aspect-ratio:auto;background:none;padding-right:6px;justify-items:end;white-space:nowrap}
+.grid8 .on{background:var(--ball);color:#000;font-weight:600}
+.ctl{display:grid;gap:10px}
+.ctl label{font-size:14px;display:grid;gap:4px}
+input[type=range]{width:100%;accent-color:var(--grass);height:28px}
+select{font:16px "Noto Sans KR",sans-serif;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.out{font:15px "JetBrains Mono",monospace;background:var(--code);color:#e6f2ea;padding:12px;border-radius:8px;overflow-wrap:anywhere}
+.bt{display:flex;flex-direction:column;align-items:center;gap:0;margin:14px 0;font-size:14px}
+.node{border:2px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;text-align:center}
+.node.sel{border-color:var(--hot)}.node.seq{border-color:var(--grass)}.node.leaf{border-style:dashed}
+.kids{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding-top:14px;position:relative}
+.kids::before{content:"";position:absolute;top:0;left:50%;height:14px;border-left:2px solid var(--line)}
+.sub{display:flex;flex-direction:column;align-items:center}
+.quiz{display:grid;gap:14px;margin-top:14px}
+.q{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.q p{margin:0 0 8px;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.opts button{font:15px "Noto Sans KR",sans-serif;text-align:left;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+.opts button:focus-visible{outline:2px solid var(--grass)}
+.opts button.ok{background:color-mix(in srgb,var(--grass) 30%,var(--bg));border-color:var(--grass)}
+.opts button.no{background:color-mix(in srgb,var(--hot) 25%,var(--bg));border-color:var(--hot)}
+.ex{font-size:14px;color:var(--mute);margin-top:8px;display:none}
+.q.ans .ex{display:block}
+.score{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.score button{font:15px "Noto Sans KR",sans-serif;padding:10px 16px;border-radius:8px;border:0;background:var(--grass);color:#fff;cursor:pointer;min-height:44px}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:820px){.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.st::after{display:none}.cols,.sheet{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}}
+@media(prefers-reduced-motion:reduce){.st{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>2D 게임 프로그래밍 시험 정리</h1>
+<p class="lead">저장소의 강의 슬라이드(LEC01~18)와 실습 코드(Labs, LEC19 포함)에서 시험에 나올 만한 개념·코드·계산만 골랐습니다. 모든 게임은 아래 루프 하나로 돌아갑니다.</p>
+<ul class="scope">
+<li>파이썬 기초</li><li>개발·Git·AI</li><li>pico2d 캔버스</li><li>애니메이션</li><li>입력 처리</li><li>게임 오브젝트</li><li>캐릭터 컨트롤러</li><li>게임 월드</li><li>게임 프레임워크</li><li>시간</li><li>충돌 처리</li><li>인공지능</li><li>게임 데이터</li>
+</ul>
+<div class="loop" id="loop">
+<div class="st"><b>handle_events()</b><span>get_events()로 입력 수집</span></div>
+<div class="st"><b>update()</b><span>게임 로직, 상태 변경</span></div>
+<div class="st"><b>clear_canvas()</b><span>이전 프레임 지우기</span></div>
+<div class="st"><b>draw()</b><span>객체 그리기</span></div>
+<div class="st"><b>update_canvas()</b><span>화면에 반영 → 다시 처음</span></div>
+</div>
+<div class="meter">
+<span>frame: <output id="mf">0</output></span>
+<span>frame_time: <output id="mt">0.016</output> s</span>
+<span>frame_rate = 1 / frame_time ≈ <output id="mr">60</output> fps</span>
+<span>boy.frame = (frame + 1) % 8 → <output id="mb">0</output></span>
+</div>
+<div class="field" aria-hidden="true">
+<div class="grass"></div><div class="soil"></div>
+<svg id="boy" viewBox="0 0 30 32"><rect x="9" y="2" width="12" height="11" rx="3" fill="#f2c79b"/><rect x="8" y="1" width="14" height="5" rx="2" fill="#6b3b1a"/><rect x="17" y="6" width="2" height="2" fill="#18231b"/><rect x="8" y="13" width="14" height="10" rx="2" fill="#e8483a"/><rect id="lg1" x="9" y="23" width="5" height="8" fill="#2e4a8c"/><rect id="lg2" x="16" y="23" width="5" height="8" fill="#2e4a8c"/></svg>
+<div class="ballf" style="left:62%"></div><div class="ballf" style="left:84%"></div>
+</div>
+</div>
+</header>
+
+<nav><div class="scroll" id="nav">
+<a href="#py">파이썬</a><a href="#dev">개발·Git</a><a href="#pico">pico2d</a><a href="#anim">애니메이션</a><a href="#input">입력</a><a href="#obj">오브젝트</a><a href="#ctrl">컨트롤러</a><a href="#world">게임월드</a><a href="#fw">프레임워크</a><a href="#time">시간</a><a href="#col">충돌</a><a href="#ai">AI</a><a href="#fsmbt">★상태·FSM·BT</a><a href="#data">데이터</a><a href="#quiz">모의 퀴즈</a>
+<span class="prog" id="prog">외운 단원 0/13</span>
+</div></nav>
+
+<main>
+<section class="band" id="py"><div class="wrap">
+<div class="head"><div><h2>파이썬 기초</h2><span class="tag">LEC02~04</span></div><label class="done"><input type="checkbox" data-k="py">외웠음</label></div>
+<div class="cols">
+<div>
+<h3>연산자와 자료형</h3>
+<ul class="pts">
+<li><code>/</code> 실수 나눗셈, <code>//</code> 몫(정수 나눗셈), <code>%</code> 나머지, <code>**</code> 거듭제곱: <code>7/2=3.5</code>, <code>7//2=3</code>, <code>7%2=1</code>, <code>2**3=8</code></li>
+<li>기본 타입: <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>(<code>True</code>/<code>False</code>)</li>
+<li><code>input()</code>은 항상 <strong>문자열</strong> 반환 → 숫자 계산은 <code>int(input())</code></li>
+<li>비교: <code>&lt; &lt;= == &gt;= &gt; !=</code>, 논리: <code>and or not</code></li>
+<li>1991년 Guido van Rossum, 인터프리터 언어(VM에서 실행)</li>
+</ul>
+</div>
+<div>
+<h3>슬라이싱 <code>name[start:stop:step]</code></h3>
+<div class="cb"><pre><code>title = <span class="s">"Python 2D Game Programming"</span>
+title[0:6]    <span class="c"># 'Python'  (stop은 포함 안 됨)</span>
+title[7:9]    <span class="c"># '2D'</span>
+title[:6]     <span class="c"># 'Python'</span>
+title[-11:]   <span class="c"># 'Programming'</span>
+title[::2]    <span class="c"># 'Pto DGm rgamn'</span>
+title[::-1]   <span class="c"># 문자열 뒤집기</span></code></pre></div>
+</div>
+</div>
+<h3>복합 자료형 비교</h3>
+<div class="tw"><table>
+<thead><tr><th>자료형</th><th>표기</th><th>순서</th><th>변경</th><th>특징</th></tr></thead>
+<tbody>
+<tr><td>list</td><td><code>[v1, v2]</code></td><td>있음</td><td>가능</td><td>index로 접근, 슬라이스, <code>append</code>, <code>+=</code></td></tr>
+<tr><td>dict</td><td><code>{k1: v1}</code></td><td>키로 접근</td><td>가능</td><td>key → value, <code>d.get(k)</code></td></tr>
+<tr><td>tuple</td><td><code>(v1, v2)</code></td><td>있음</td><td><strong>불가</strong></td><td>바뀌면 안 되는 데이터(좌표, 프레임 정보)</td></tr>
+<tr><td>set</td><td><code>{v1, v2}</code></td><td>없음</td><td>가능</td><td>중복 없음, 합·교·차집합</td></tr>
+</tbody></table></div>
+<div class="cols">
+<div>
+<h3>변수와 문자열</h3>
+<ul class="pts">
+<li><code>=</code>는 대입(오른쪽 계산 후 왼쪽 이름에 연결), 비교는 <code>==</code>. <code>x = 5; x = x + 2</code> → 7</li>
+<li>변수 이름: 숫자로 시작 불가, 공백·예약어 불가, 대소문자 구별, 밑줄 가능(<code>_score</code> O, <code>2score</code> X, <code>class</code> X)</li>
+<li>문자열 <code>+</code> 연결, <code>*</code> 반복: <code>'4' * 3</code> → <code>'444'</code> (input 결과에 곱하면 숫자 계산이 아니라 반복)</li>
+<li>인덱스는 0부터, <code>-1</code>은 마지막 문자. 문자열은 <strong>변경 불가</strong>: <code>s[0] = 'X'</code>는 TypeError</li>
+<li>f-string: <code>f'점수 {score}'</code>, 형식 <code>f'{t:.2f}'</code>, <code>f'{n:02d}'</code>. 옛 서식 <code>'%d' % n</code></li>
+<li>형 변환: <code>int('42')</code>, <code>float('3.5')</code>, <code>str(10)</code>, <code>type(x)</code>로 확인. <code>int('3.5')</code>는 오류</li>
+<li>문자열 비교는 대소문자 구별, 문자 코드 순서</li>
+</ul>
+</div>
+<div>
+<h3>컬렉션 메서드</h3>
+<ul class="pts">
+<li>list: <code>append(v)</code> 끝에 추가, <code>remove(v)</code> 첫 일치 값 삭제, <code>sort()</code> 원본 정렬(<strong>반환값 None</strong>, <code>a = a.sort()</code> 금지), <code>len(a)</code></li>
+<li>dict: <code>d['k'] = v</code> 추가·수정, 없는 키 <code>d['x']</code>는 <strong>KeyError</strong>, <code>'k' in d</code> 존재 검사, <code>keys()</code>, <code>values()</code>, <code>items()</code>, <code>clear()</code>, <code>get(k, 기본값)</code></li>
+<li>tuple: 원소 하나는 <code>(1,)</code> 쉼표 필수. <code>(1)</code>은 그냥 정수</li>
+<li>set: <code>{}</code>는 <strong>빈 dict</strong>, 빈 집합은 <code>set()</code>. <code>|</code> 합집합, <code>&amp;</code> 교집합, <code>-</code> 차집합, <code>add</code>, <code>remove</code>. <code>+</code>는 TypeError, 인덱스 접근 불가</li>
+</ul>
+</div>
+</div>
+<h3>제어문, 함수, Turtle (LEC04)</h3>
+<div class="cols">
+<div>
+<ul class="pts">
+<li><code>if / elif / else</code>: 연결된 블록 중 <strong>최대 하나</strong>만 실행. 들여쓰기(공백 4칸)가 블록을 결정</li>
+<li><code>while 조건:</code> 참인 동안 반복, 갱신 빠뜨리면 무한 반복. <code>while ... else</code>의 else는 <strong>정상 종료 시만</strong> 실행, <code>break</code>로 나가면 실행 안 됨</li>
+<li><code>break</code> 가장 가까운 반복 종료, <code>pass</code> 아무것도 안 함(빈 블록 자리)</li>
+<li><code>range(시작, 끝, 간격)</code>: <strong>끝은 미포함</strong>. <code>range(4)</code> → 0,1,2,3, <code>range(0, 800, 5)</code></li>
+<li><code>random.randint(a, b)</code>: a, b <strong>양 끝 포함</strong> (주사위 <code>randint(1, 6)</code>)</li>
+<li>함수: <code>def 이름(매개변수):</code> 정의, 호출 전에 정의가 실행되어 있어야 함. <code>return</code> 없으면 <strong>None</strong> 반환</li>
+<li>다중 대입: <code>a, b = b, a</code> 교환, <code>return q, r</code>은 튜플 반환 → <code>q, r = f()</code></li>
+</ul>
+</div>
+<div>
+<ul class="pts">
+<li>Turtle 시작: 화면 중심 <code>(0, 0)</code>에서 <strong>오른쪽(0°)</strong>을 향함</li>
+<li><code>forward(d)</code>, <code>left(a)</code>/<code>right(a)</code>, 정n각형 회전각 = <strong>360 / n</strong> (삼각형 120°, 육각형 60°)</li>
+<li><code>penup()</code> 선 없이 이동, <code>pendown()</code> 다시 그림</li>
+<li><code>goto(x, y)</code>: 방향 유지하며 절대 좌표 이동. <code>home()</code> 원점·기본 방향 복귀</li>
+<li><code>setheading(90)</code> 위, 180 왼쪽, 270 아래. <code>circle(r)</code>: 양수면 중심이 진행 방향 왼쪽</li>
+<li><code>reset()</code> 지우고 초기화, <code>undo()</code> 마지막 동작 취소, <code>stamp()</code> 거북이 모양 남기기</li>
+</ul>
+<div class="cb"><pre><code>count = 12
+<span class="k">while</span> count &gt; 0:
+    turtle.forward(100)
+    turtle.left(30)        <span class="c"># 360 / 12</span>
+    count -= 1
+<span class="k">else</span>:
+    print(<span class="s">'done'</span>)          <span class="c"># break 없이 끝나면 실행</span></code></pre></div>
+</div>
+</div>
+<p class="key"><strong>자주 나옴</strong> 리스트 컴프리헨션 <code>team = [Boy() for i in range(11)]</code>, 키워드 목록(<code>global</code>, <code>nonlocal</code>, <code>lambda</code>, <code>yield</code>, <code>pass</code>…)</p>
+</div></section>
+
+<section class="band" id="dev"><div class="wrap">
+<div class="head"><div><h2>점진적 개발, Git, AI 활용</h2><span class="tag">LEC01, LEC06, LEC09</span></div><label class="done"><input type="checkbox" data-k="dev">외웠음</label></div>
+<div class="cols">
+<div>
+<h3>수업 운영 (LEC01)</h3>
+<ul class="pts">
+<li>도구: Python + pico2d, VS Code, Git/GitHub, AI 코딩 에이전트(OpenCode, Copilot, Codex, Claude Code)</li>
+<li>평가 비율 20 · 20 · 20 · 40 = 100점, 40점 항목은 발표 3회로 구성 (항목명은 PDF에서 추출되지 않아 LEC01 슬라이드로 확인)</li>
+</ul>
+<h3>저장 · 커밋 · push · 제출</h3>
+<div class="tw"><table>
+<thead><tr><th>작업</th><th>결과가 남는 곳</th><th>의미</th></tr></thead>
+<tbody>
+<tr><td>저장</td><td>내 PC 파일</td><td>편집 내용 저장</td></tr>
+<tr><td>커밋</td><td>내 PC Git 저장소</td><td>변경 이력 기록</td></tr>
+<tr><td>push</td><td>GitHub 원격 저장소</td><td>원격에 반영</td></tr>
+<tr><td>제출</td><td>e-class</td><td>평가할 최종 버전 전달</td></tr>
+</tbody></table></div>
+<ul class="pts">
+<li>교수자 저장소 → 내 계정으로 <strong>fork</strong> → PC로 clone. <code>origin</code> = 내 원격, <code>upstream</code> = 교수자 원본</li>
+<li>Source Control에서 변경 파일을 <strong>staging</strong>(Staged Changes)한 것만 커밋에 포함</li>
+</ul>
+</div>
+<div>
+<h3>점진적 개발 (LEC06)</h3>
+<ul class="pts">
+<li>큰 구조부터: <code>while True: pass</code> → 함수 호출로 흐름 표현(<code>circle_move()</code>, <code>rect_move()</code>, <code>triangle_move()</code>) → <code>print</code>로 호출 순서 확인 → 하나씩 구현</li>
+<li>순환: <strong>작은 수정 → 실행 → 확인 → 커밋</strong>. 실행 전에 예상 결과를 정하고, 문제가 생기면 최근 변경부터 확인</li>
+<li>상대 경로(<code>'character.png'</code>)는 실행 시 작업 폴더 기준</li>
+</ul>
+<div class="cb"><pre><code><span class="c"># 원운동: 중심 (400, 300), 반지름 200</span>
+<span class="k">for</span> deg <span class="k">in</span> range(0, 360, 2):
+    t = math.radians(deg)
+    x = 400 + 200 * math.cos(t)
+    y = 300 + 200 * math.sin(t)
+<span class="c"># 직선(삼각·사각 변) 보간: 비율 t는 0~1</span>
+x = (1 - t) * x1 + t * x2
+y = (1 - t) * y1 + t * y2</code></pre></div>
+<h3>AI와 개발 문서 (LEC09)</h3>
+<ul class="pts">
+<li>흐름: 요구사항 초안 → AI가 <strong>PRD(개발 문서)</strong> 작성 → 사람이 빠진 조건·모순 검토·직접 수정 → 확정 → 단계별 구현과 커밋 → 증거로 검증</li>
+<li>기능 작업은 별도 <strong>브랜치</strong>에서. "확정" = 숫자·파일명·완료 기준이 문서 전체에서 일치하는지 검사</li>
+<li>AI 보고는 그대로 믿지 않고 실행 결과·커밋 로그로 확인. 이동과 프레임 전환은 각각 실제 경과 시간 사용</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="pico"><div class="wrap">
+<div class="head"><div><h2>pico2d 캔버스와 좌표계</h2><span class="tag">LEC05~06</span></div><label class="done"><input type="checkbox" data-k="pico">외웠음</label></div>
+<div class="cols">
+<div>
+<ul class="pts">
+<li>게임 = 게임 월드 속 객체들의 상호작용을 <strong>시뮬레이션</strong>하고 그 결과를 <strong>렌더링</strong>하는 프로그램</li>
+<li>캔버스 기본 크기 800×600, <code>open_canvas(w, h)</code></li>
+<li><strong>원점은 왼쪽 아래</strong>. 오른쪽으로 x 증가, 위로 y 증가(수학 1사분면). WinAPI는 왼쪽 위가 원점이라 반대</li>
+<li><code>image.draw(x, y)</code>의 (x, y)는 이미지의 <strong>중심</strong>. 화면 중앙은 (400, 300)</li>
+<li>그린 뒤 <code>update_canvas()</code>를 해야 화면에 보임</li>
+<li><code>import pico2d</code> → <code>pico2d.open_canvas()</code> / <code>from pico2d import *</code> → <code>open_canvas()</code></li>
+</ul>
+</div>
+<div class="cb"><pre><code><span class="k">from</span> pico2d <span class="k">import</span> *
+open_canvas()                      <span class="c"># 800x600</span>
+grass = load_image(<span class="s">'grass.png'</span>)
+character = load_image(<span class="s">'character.png'</span>)
+clear_canvas()
+grass.draw(400, 30)                <span class="c"># 바닥</span>
+character.draw(400, 90)
+update_canvas()
+delay(2)
+close_canvas()</code></pre></div>
+</div>
+<p class="key"><strong>흐름 암기</strong> 캔버스 열기 → 이미지 로드 → 지우기 → 그리기 → 화면 반영 → 대기 → 닫기. <code>clear_canvas()</code>는 다음 화면을 그릴 <strong>백버퍼</strong>를 지우고, <code>update_canvas()</code>가 백버퍼를 화면에 표시(더블 버퍼링, 깜빡임 방지)</p>
+<h3>pico2d API 한눈에</h3>
+<div class="tw"><table>
+<thead><tr><th>함수</th><th>설명</th></tr></thead>
+<tbody>
+<tr><td><code>open_canvas(w=800, h=600, sync=False)</code></td><td>창 열기, <code>sync=True</code>면 수직동기(약 60fps)</td></tr>
+<tr><td><code>close_canvas()</code></td><td>창 닫기</td></tr>
+<tr><td><code>load_image(path)</code></td><td>이미지 로드, <code>.w</code> <code>.h</code>로 크기</td></tr>
+<tr><td><code>image.draw(x, y[, w, h])</code></td><td>(x, y)에 중심 맞춰 그림, w, h로 크기 변경</td></tr>
+<tr><td><code>image.clip_draw(l, b, w, h, x, y[, dw, dh])</code></td><td>원본 일부를 잘라 그림</td></tr>
+<tr><td><code>image.clip_composite_draw(l, b, w, h, rad, flip, x, y, dw, dh)</code></td><td>잘라서 회전(라디안)·반전(<code>'h'</code> 좌우, <code>'v'</code> 상하, <code>''</code> 없음)</td></tr>
+<tr><td><code>clear_canvas()</code> / <code>update_canvas()</code></td><td>지우기 / 화면 반영</td></tr>
+<tr><td><code>delay(sec)</code></td><td>초 단위 대기 → 애니메이션 속도 조절</td></tr>
+<tr><td><code>get_events()</code></td><td>쌓인 키보드·마우스·창 이벤트 리스트</td></tr>
+<tr><td><code>get_time()</code></td><td>캔버스 연 뒤 경과 초(실수)</td></tr>
+<tr><td><code>hide_cursor()</code> / <code>show_cursor()</code></td><td>마우스 커서 숨김/표시</td></tr>
+<tr><td><code>load_font(file, size)</code>, <code>font.draw(x, y, text, (r, g, b))</code></td><td>글자 출력</td></tr>
+<tr><td><code>draw_rectangle(l, b, r, t)</code></td><td>사각형 테두리(바운딩 박스 확인)</td></tr>
+<tr><td><code>get_canvas_width()</code> / <code>get_canvas_height()</code></td><td>캔버스 크기</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="anim"><div class="wrap">
+<div class="head"><div><h2>스프라이트 애니메이션</h2><span class="tag">LEC08~09</span></div><label class="done"><input type="checkbox" data-k="anim">외웠음</label></div>
+<ul class="pts">
+<li>애니메이션 = 조금씩 다른 이미지(frame)를 짧은 간격으로 연속 출력</li>
+<li>스프라이트 시트: <strong>행 = action</strong>(걷기, 서기…), <strong>열 = frame</strong>. 이미지 좌표도 왼쪽 아래가 원점</li>
+<li><code>clip_draw(left, bottom, width, height, x, y[, w, h])</code>: 앞 4개는 <strong>원본에서 잘라낼 사각형</strong>, 뒤 2개는 <strong>캔버스에 그릴 위치</strong>, 마지막 w, h를 주면 확대/축소</li>
+<li>프레임 순환: <code>frame = (frame + 1) % 8</code> (0~7 반복). 액션마다 프레임 수가 다르면 그 개수로 나머지</li>
+<li>좌우 반전: <code>clip_composite_draw(..., 0, 'h', x, y, w, h)</code>, 불규칙 시트는 프레임별 <code>(left, bottom, w, h)</code> <strong>튜플</strong>로 저장</li>
+<li>시트의 행 번호를 위에서부터 셌다면 이미지 좌표는 아래가 원점이므로 <code>bottom = 이미지높이 - (행번호+1) * 프레임높이</code>로 변환</li>
+<li>delay가 너무 짧으면 동작이 너무 빠르고, 너무 길면 끊겨 보임. 확대: <code>clip_draw(..., x, y, 200, 200)</code>는 100×100을 2배로</li>
+<li>프레임 폭을 모를 때: <code>frame_width = image.w // 프레임수</code> (좀비 시트 10프레임 예)</li>
+<li>LEC09 소닉 뷰어: 10종 동작·76프레임, 4배 확대, 동작별 5회 반복 후 1초 정지, 마지막 동작 뒤 처음부터 순환</li>
+</ul>
+<div class="cb"><pre><code><span class="c"># 불규칙 시트: 프레임마다 다른 사각형을 튜플로</span>
+RUN = ((0, 0, 40, 48), (40, 0, 38, 48), (78, 0, 42, 46))
+l, b, w, h = RUN[frame]
+sheet.clip_draw(l, b, w, h, x, y, w*4, h*4)
+frame = (frame + 1) % len(RUN)</code></pre></div>
+<div class="sheet">
+<div>
+<div class="grid8" id="g8"></div>
+<p class="tag">animation_sheet.png (800×400, 프레임 100×100). 노란 칸이 지금 잘라내는 영역</p>
+</div>
+<div class="ctl">
+<div class="cb"><pre><code><span class="c"># 달리며 이동 (LEC08)</span>
+frame = 0
+<span class="k">for</span> x <span class="k">in</span> range(0, 800, 5):
+    clear_canvas()
+    grass.draw(400, 30)
+    character.clip_draw(frame*100, 100, 100, 100, x, 90)
+    update_canvas()
+    frame = (frame + 1) % 8
+    delay(0.05)</code></pre></div>
+<label for="fr">frame <output id="fro">3</output><input type="range" id="fr" min="0" max="7" value="3"></label>
+<label for="ac">action (행)
+<select id="ac"><option value="300">IDLE 오른쪽 (bottom 300)</option><option value="200">IDLE 왼쪽 (bottom 200)</option><option value="100" selected>RUN 오른쪽 (bottom 100)</option><option value="0">RUN 왼쪽 (bottom 0)</option></select></label>
+<div class="out" id="cd"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="input"><div class="wrap">
+<div class="head"><div><h2>입력 처리</h2><span class="tag">LEC10</span></div><label class="done"><input type="checkbox" data-k="input">외웠음</label></div>
+<p>3단계: <strong>① 이벤트 가져오기</strong> <code>get_events()</code> → <strong>② 종류 확인</strong> <code>event.type</code> → <strong>③ 세부 정보</strong> <code>event.key</code>, <code>event.x, event.y</code></p>
+<div class="tw"><table>
+<thead><tr><th>event.type</th><th>의미</th><th>함께 쓰는 값</th></tr></thead>
+<tbody>
+<tr><td><code>SDL_QUIT</code></td><td>창 닫기</td><td></td></tr>
+<tr><td><code>SDL_KEYDOWN</code> / <code>SDL_KEYUP</code></td><td>키 누름 / 뗌</td><td><code>event.key</code> (<code>SDLK_ESCAPE</code>, <code>SDLK_LEFT</code>, <code>SDLK_SPACE</code>)</td></tr>
+<tr><td><code>SDL_MOUSEMOTION</code></td><td>마우스 이동</td><td><code>event.x</code>, <code>event.y</code></td></tr>
+<tr><td><code>SDL_MOUSEBUTTONDOWN</code> / <code>UP</code></td><td>버튼 누름 / 뗌</td><td><code>event.button</code>, <code>event.x, y</code></td></tr>
+<tr><td><code>SDL_MOUSEWHEEL</code></td><td>휠</td><td><code>event.wheel.x, y</code></td></tr>
+</tbody></table></div>
+<div class="cols">
+<div class="cb"><pre><code><span class="k">def</span> handle_events():
+    <span class="k">global</span> running, dir      <span class="c"># 전역값 변경 시 필수</span>
+    <span class="k">for</span> event <span class="k">in</span> get_events():
+        <span class="k">if</span> event.type == SDL_QUIT:
+            running = <span class="k">False</span>
+        <span class="k">elif</span> event.type == SDL_KEYDOWN:
+            <span class="k">if</span> event.key == SDLK_RIGHT: dir += 1
+            <span class="k">elif</span> event.key == SDLK_LEFT: dir -= 1
+            <span class="k">elif</span> event.key == SDLK_ESCAPE: running = <span class="k">False</span>
+        <span class="k">elif</span> event.type == SDL_KEYUP:
+            <span class="k">if</span> event.key == SDLK_RIGHT: dir -= 1
+            <span class="k">elif</span> event.key == SDLK_LEFT: dir += 1
+<span class="c"># 루프에서 x += dir * 5  (dir: -1 왼쪽, 0 정지, +1 오른쪽)</span></code></pre></div>
+<div>
+<p class="key warn"><strong>함정</strong> 마우스 좌표는 SDL 기준(왼쪽 위 원점). pico2d 좌표로 바꾸려면<br><code>x, y = event.x, HEIGHT - 1 - event.y</code></p>
+<p class="key"><strong>global</strong> 함수 안에서 전역 변수에 <em>대입</em>하면 지역 변수가 새로 생김. 바꾸려면 <code>global running</code> 선언</p>
+<p>KEYDOWN에서 이동하면 누를 때 한 번만 움직임. <strong>KEYDOWN/KEYUP으로 dir만 바꾸고 루프에서 이동</strong>해야 누르는 동안 계속 이동</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="obj"><div class="wrap">
+<div class="head"><div><h2>게임 오브젝트와 클래스</h2><span class="tag">LEC11</span></div><label class="done"><input type="checkbox" data-k="obj">외웠음</label></div>
+<div class="cols">
+<div>
+<ul class="pts">
+<li><strong>추상화</strong>: 게임에 필요한 속성(상태)과 행위만 뽑아 모델링</li>
+<li>게임 오브젝트 = 속성(x, y, frame, image) + 행위(update, draw)</li>
+<li><strong>클래스</strong> = 객체 설계도, <strong>인스턴스</strong> = 클래스로 만든 실체 (<code>grass = Grass()</code>: 객체 생성, instantiation)</li>
+<li><code>__init__</code>: 생성자, 생성 시 자동 호출. <code>self</code>: 자기 자신 인스턴스</li>
+<li>게임 루프 구조: 초기화 → (입력 → 로직 → 그리기) 반복 → 종료</li>
+<li>리팩토링: 모든 객체를 <code>world</code> 리스트에 넣고 <code>for o in world: o.update()</code></li>
+</ul>
+</div>
+<div class="cb"><pre><code><span class="k">class</span> Boy:
+    <span class="k">def</span> __init__(self):
+        self.x, self.y = random.randint(100, 700), 90
+        self.frame = random.randint(0, 7)
+        self.image = load_image(<span class="s">'run_animation.png'</span>)
+    <span class="k">def</span> update(self):
+        self.frame = (self.frame + 1) % 8
+        self.x += 5
+    <span class="k">def</span> draw(self):
+        self.image.clip_draw(self.frame*100, 0, 100, 100,
+                             self.x, self.y)
+
+world = [Grass()] + [Boy() <span class="k">for</span> i <span class="k">in</span> range(11)]</code></pre></div>
+</div>
+</div></section>
+
+<section class="band" id="ctrl"><div class="wrap">
+<div class="head"><div><h2>캐릭터 컨트롤러와 상태 다이어그램</h2><span class="tag">LEC12~13</span></div><label class="done"><input type="checkbox" data-k="ctrl">외웠음</label></div>
+<div class="cols">
+<div>
+<h3>클래스 변수로 이미지 공유</h3>
+<p>소년 1000명을 만들면 이미지를 1000번 로드 → 느리고 메모리 낭비. 클래스 변수로 <strong>한 번만 로드해 모든 인스턴스가 공유</strong></p>
+<div class="cb"><pre><code><span class="k">class</span> Boy:
+    image = <span class="k">None</span>                  <span class="c"># 클래스 변수</span>
+    <span class="k">def</span> __init__(self):
+        <span class="k">if</span> Boy.image == <span class="k">None</span>:
+            Boy.image = load_image(<span class="s">'run_animation.png'</span>)</code></pre></div>
+<h3>모듈</h3>
+<p>정의와 문장을 담은 파일(<code>game.py</code>). <code>import game</code> 하면 최초 1회 실행, <code>game.Grass()</code>로 사용. main.py / boy.py / grass.py로 분리</p>
+</div>
+<div>
+<h3>상태 다이어그램 용어</h3>
+<div class="tw"><table>
+<tbody>
+<tr><th>상태 State</th><td>객체가 머무는 조건. 같은 입력에도 상태마다 반응이 다름</td></tr>
+<tr><th>Entry action</th><td>상태에 <strong>들어갈 때</strong> 한 번</td></tr>
+<tr><th>Exit action</th><td>상태에서 <strong>나갈 때</strong> 한 번</td></tr>
+<tr><th>Do activity</th><td>상태에 있는 동안 <strong>계속</strong></td></tr>
+<tr><th>Transition</th><td>이벤트가 생기면 한 상태에서 다른 상태로 이동</td></tr>
+<tr><th>Event</th><td>전이를 일으키는 사건 (키 입력, TIME_OUT)</td></tr>
+</tbody></table></div>
+</div>
+</div>
+<h3>IDLE · SLEEP · RUN 전이 (실습 코드 기준)</h3>
+<div class="tw"><table>
+<thead><tr><th>현재 상태</th><th>이벤트</th><th>다음 상태</th></tr></thead>
+<tbody>
+<tr><td>IDLE</td><td>5초 경과 (<code>get_time() - start &gt;= 5.0</code>)</td><td>SLEEP</td></tr>
+<tr><td>SLEEP</td><td>SPACE 누름</td><td>IDLE</td></tr>
+<tr><td>IDLE, SLEEP</td><td>좌/우 키 누름</td><td>RUN</td></tr>
+<tr><td>RUN</td><td>좌/우 키 모두 뗌</td><td>IDLE</td></tr>
+<tr><td>IDLE, RUN</td><td>SPACE 누름</td><td>그대로 (공 발사)</td></tr>
+</tbody></table></div>
+<div class="cb"><pre><code><span class="k">from</span> transitions <span class="k">import</span> Machine     <span class="c"># pip install transitions</span>
+self.machine = Machine(model=self, states=[<span class="s">'IDLE'</span>, <span class="s">'SLEEP'</span>, <span class="s">'RUN'</span>],
+    transitions=[{<span class="s">'trigger'</span>: <span class="s">'fall_asleep'</span>, <span class="s">'source'</span>: <span class="s">'IDLE'</span>, <span class="s">'dest'</span>: <span class="s">'SLEEP'</span>}, ...],
+    initial=<span class="s">'IDLE'</span>, auto_transitions=<span class="k">False</span>)
+<span class="k">def</span> on_enter_IDLE(self):      <span class="c"># entry action</span>
+    self.idle_started_at = get_time()   <span class="c"># 캔버스 연 뒤 경과 초</span></code></pre></div>
+<div class="cols">
+<div>
+<h3>상태 머신 구현 포인트</h3>
+<ul class="pts">
+<li>상태 다이어그램 없이 if문으로 짜면 키 조합(대시, 점프, 동시 누름)마다 조건이 얽혀 버그 증가 → 상태 머신으로 정리</li>
+<li><code>auto_transitions=False</code>: transitions가 <code>to_RUN()</code> 같은 자동 전이 함수를 만들지 않게 함 (정의한 전이만 허용)</li>
+<li><code>'dest': None</code>: 상태를 바꾸지 않는 내부 전이(공 발사), <code>'after'</code>로 실행할 메서드 지정</li>
+<li>현재 상태는 <code>self.state</code>, update/draw에서 상태별로 다르게 처리</li>
+<li>좌우 키를 동시에 누를 때: 누른 키 집합 <code>pressed_keys</code>로 <code>dir = (RIGHT in keys) - (LEFT in keys)</code></li>
+<li>화면 밖 방지: <code>x = max(25, min(get_canvas_width() - 25, x))</code></li>
+</ul>
+</div>
+<div>
+<h3>SLEEP 그리기: 회전 + 반전</h3>
+<div class="cb"><pre><code><span class="k">if</span> self.state == <span class="s">'SLEEP'</span>:
+    angle = pi/2 <span class="k">if</span> self.face_dir == 1 <span class="k">else</span> -pi/2
+    flip = <span class="s">''</span> <span class="k">if</span> self.face_dir == 1 <span class="k">else</span> <span class="s">'h'</span>
+    self.image.clip_composite_draw(
+        self.frame*100, 300, 100, 100,
+        angle, flip, self.x, self.y - 30, 100, 100)</code></pre></div>
+<p>애니메이션 시트 행: RUN 오른쪽 100, RUN 왼쪽 0, IDLE 오른쪽 300, IDLE 왼쪽 200. 방향은 <code>face_dir</code>(1 오른쪽, -1 왼쪽)로 기억</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="world"><div class="wrap">
+<div class="head"><div><h2>게임 월드와 레이어</h2><span class="tag">LEC14</span></div><label class="done"><input type="checkbox" data-k="world">외웠음</label></div>
+<div class="cols">
+<div>
+<ul class="pts">
+<li>게임 월드: 게임 속 모든 객체를 담는 곳, <code>game_world.py</code> 모듈로 분리</li>
+<li><strong>레이어(depth)</strong>: 리스트 안의 리스트. 0번 배경부터 그려서 <strong>먼저 그린 것이 뒤에 깔림</strong></li>
+<li>소년이 던진 공은 실행 중에 <code>add_object(ball, 1)</code>로 추가, 화면 밖이면 <code>remove_object(self)</code></li>
+<li>없는 객체 삭제 시 <code>ValueError</code></li>
+</ul>
+</div>
+<div class="cb"><pre><code>world = [[], []]   <span class="c"># 0: 배경, 1: 전경</span>
+<span class="k">def</span> add_object(o, depth=0):
+    world[depth].append(o)
+<span class="k">def</span> add_objects(ol, depth=0):
+    world[depth] += ol
+<span class="k">def</span> remove_object(o):
+    <span class="k">for</span> layer <span class="k">in</span> world:
+        <span class="k">if</span> o <span class="k">in</span> layer:
+            layer.remove(o)
+            <span class="k">return</span>
+    <span class="k">raise</span> ValueError(<span class="s">'Cannot delete non existing object'</span>)
+<span class="k">def</span> render():
+    <span class="k">for</span> layer <span class="k">in</span> world:
+        <span class="k">for</span> o <span class="k">in</span> layer: o.draw()</code></pre></div>
+</div>
+</div></section>
+
+<section class="band" id="fw"><div class="wrap">
+<div class="head"><div><h2>게임 프레임워크와 모드 스택</h2><span class="tag">LEC15</span></div><label class="done"><input type="checkbox" data-k="fw">외웠음</label></div>
+<p>게임은 로고 → 타이틀 → 플레이 → 일시정지처럼 <strong>모드(장면)</strong>가 바뀜. 모드마다 같은 함수 세트를 갖게 하고, 프레임워크가 <strong>스택</strong>으로 관리 (State/Strategy 패턴)</p>
+<div class="cols">
+<div class="tw"><table>
+<thead><tr><th>프레임워크 함수</th><th>동작</th></tr></thead>
+<tbody>
+<tr><td><code>run(mode)</code></td><td>스택 = [mode], <code>init()</code> 후 top 모드로 루프. 끝나면 모두 finish + pop</td></tr>
+<tr><td><code>change_mode(m)</code></td><td>현재 <code>finish()</code> → pop → push m → <code>m.init()</code></td></tr>
+<tr><td><code>push_mode(m)</code></td><td>현재 <code>pause()</code> → push m → <code>m.init()</code></td></tr>
+<tr><td><code>pop_mode()</code></td><td>현재 <code>finish()</code> → pop → 이전 모드 <code>resume()</code></td></tr>
+<tr><td><code>quit()</code></td><td><code>running = False</code></td></tr>
+</tbody></table></div>
+<div>
+<p>모드 모듈이 반드시 가질 함수: <code>init</code>, <code>finish</code>, <code>handle_events</code>, <code>update</code>, <code>draw</code>, <code>pause</code>, <code>resume</code></p>
+<p class="key"><strong>예시</strong> 플레이 중 P → <code>push_mode(pause_mode)</code>: 플레이 모드는 pause되어 스택에 남음. 다시 P → <code>pop_mode()</code>로 플레이 resume. 로고 2초 후 타이틀은 <code>change_mode(title_mode)</code></p>
+<div class="cb"><pre><code><span class="c"># logo_mode.py: 2초 뒤 타이틀로</span>
+<span class="k">def</span> init():
+    <span class="k">global</span> image, logo_start_time
+    image = load_image(<span class="s">'tuk_credit.png'</span>)
+    logo_start_time = get_time()
+<span class="k">def</span> update():
+    <span class="k">if</span> get_time() - logo_start_time &gt;= 2.0:
+        game_framework.change_mode(title_mode)
+<span class="k">def</span> finish():
+    <span class="k">global</span> image
+    <span class="k">del</span> image                   <span class="c"># 자원 해제</span></code></pre></div>
+<p>새 모드 만드는 법: <code>OOOO_mode.py</code> 생성 → 7개 함수 구현(필요 없으면 <code>pass</code>) → 사용하는 곳에서 <code>import</code>. 일시정지 모드의 <code>draw()</code>는 아래 플레이 모드도 같이 그려야 화면이 남음</p>
+<div class="cb"><pre><code><span class="c"># main.py는 이것만 남는다</span>
+open_canvas()
+game_framework.run(logo_mode)
+close_canvas()</code></pre></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="time"><div class="wrap">
+<div class="head"><div><h2>시간: 프레임 타임과 속도</h2><span class="tag">LEC16</span></div><label class="done"><input type="checkbox" data-k="time">외웠음</label></div>
+<div class="cols">
+<div>
+<ul class="pts">
+<li><code>x += 10</code>처럼 프레임마다 고정 이동하면 <strong>CPU가 빠를수록 빨리 움직임</strong> → 컴퓨터마다 게임 속도가 다름</li>
+<li><strong>Frame time</strong> = 한 프레임(로직+렌더링)에 걸린 시간, <strong>Frame rate(FPS)</strong> = 1 / frame time</li>
+<li><code>time.time()</code>: Unix epoch(1970-01-01 0시)부터 경과 초</li>
+<li><code>open_canvas(w, h, sync=True)</code>: 모니터 수직동기 → 약 60fps</li>
+<li>해결: <strong>거리 = 속도 × 시간</strong>, <code>x += v * frame_time</code></li>
+<li>애니메이션 속도도 시간 기반: <code>frame = (frame + FPS_anim * frame_time) % 8</code>, frame이 실수라 그릴 때 <code>int(frame)</code></li>
+</ul>
+<div class="cb"><pre><code>frame_time = time.time() - current_time
+frame_rate = 1.0 / frame_time
+current_time += frame_time</code></pre></div>
+</div>
+<div>
+<h3>속도 변환 계산기</h3>
+<div class="ctl">
+<label for="kmh">달리기 속도 <output id="kmho">7</output> km/h<input type="range" id="kmh" min="1" max="30" value="7"></label>
+<label for="ppm">10 pixel = <output id="ppmo">30</output> cm<input type="range" id="ppm" min="10" max="100" step="5" value="30"></label>
+<div class="out" id="sp"></div>
+</div>
+<div class="cb"><pre><code>PIXEL_PER_METER = 10.0 / 0.3          <span class="c"># 10px = 30cm</span>
+RUN_SPEED_MPM = RUN_SPEED_KMPH * 1000.0 / 60.0
+RUN_SPEED_MPS = RUN_SPEED_MPM / 60.0
+RUN_SPEED_PPS = RUN_SPEED_MPS * PIXEL_PER_METER
+<span class="c"># 포물선 공: 중력 9.8 m/s² → px/s²</span>
+GRAVITY = 9.8 * (10.0 / 0.3)          <span class="c"># ≈ 326.7 px/s²</span>
+self.x += self.vx * dt
+self.y += vy*dt - 0.5*GRAVITY*dt**2
+self.vy -= GRAVITY * dt</code></pre></div>
+<h3>시간 기반 애니메이션 프레임</h3>
+<div class="cb"><pre><code>STRIDE_LENGTH_M = 0.8                  <span class="c"># 보폭</span>
+RUN_FRAMES_PER_STRIDE = 5              <span class="c"># 한 걸음 5프레임</span>
+RUN_FRAMES_PER_SECOND = RUN_SPEED_MPS / STRIDE_LENGTH_M * RUN_FRAMES_PER_STRIDE
+boy.frame = (boy.frame + RUN_FRAMES_PER_SECOND * frame_time) % 8
+boy.image.clip_draw(int(boy.frame) * 100, row, 100, 100, x, y)</code></pre></div>
+<p class="key"><strong>클래스 변수 dict</strong> 공 종류별 이미지를 <code>Ball.images = {}</code>에 한 번만 로드해 공유. 화면 밖(<code>x &lt; -r</code>, <code>x &gt; W + r</code>)이나 땅에 닿으면 <code>game_world.remove_object(self)</code></p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="col"><div class="wrap">
+<div class="head"><div><h2>충돌 처리</h2><span class="tag">LEC17</span></div><label class="done"><input type="checkbox" data-k="col">외웠음</label></div>
+<div class="cols">
+<div>
+<ul class="pts">
+<li><strong>충돌 검사(detection)</strong>: 겹쳤는지 판단 / <strong>충돌 처리(handling, response)</strong>: 겹친 뒤 무엇을 할지</li>
+<li>n개 객체 모두 검사하면 <strong>nC2 = n(n-1)/2</strong> 쌍, O(n²) → 그룹으로 필요한 쌍만 검사</li>
+<li>바운딩 박스(AABB, 축 정렬 사각형), 바운딩 원(중심 거리 &lt; r1+r2)</li>
+<li><code>get_bb()</code>는 <code>(left, bottom, right, top)</code> 반환, <code>draw_rectangle(*self.get_bb())</code>로 확인</li>
+<li>순회 중인 리스트에서 삭제하면 원소를 건너뜀 → <code>for ball in balls[:]</code> 복사본 순회</li>
+<li>삭제 시 월드와 <strong>충돌 그룹에서도</strong> 제거(<code>remove_collision_object</code>)</li>
+<li>트리거: 부딪쳐도 막지 않고 이벤트만 일으키는 영역</li>
+<li>바운딩 박스는 실제 모양보다 크거나 작아 오차가 있음 → 필요하면 여러 박스로 나누거나 크기 조정</li>
+<li>충돌 응답 예: 공 줍기(<code>ball_count += 1</code>, 공 삭제), 땅에 닿은 공 멈춤(<code>stopped = True</code>), 좀비에 맞으면 처리</li>
+<li>그룹 등록: 그룹 이름 <code>'A:B'</code>, 한쪽만 넣을 때 다른 쪽은 <code>None</code>. 새로 발사한 공도 <code>add_collision_pair</code> 필요</li>
+<li>각 클래스는 <code>get_bb()</code>와 <code>handle_collision(group, other)</code>를 가져야 함 (반응 없으면 <code>pass</code>)</li>
+</ul>
+<div class="cb"><pre><code><span class="c"># 바운딩 원: 중심 거리 비교 (제곱으로 비교하면 sqrt 불필요)</span>
+<span class="k">def</span> collide_circle(a, b):
+    dx, dy = a.x - b.x, a.y - b.y
+    <span class="k">return</span> dx*dx + dy*dy &lt;= (a.r + b.r) ** 2</code></pre></div>
+</div>
+<div class="cb"><pre><code><span class="k">def</span> collide(a, b):
+    la, ba, ra, ta = a.get_bb()
+    lb, bb, rb, tb = b.get_bb()
+    <span class="k">if</span> la &gt; rb: <span class="k">return False</span>   <span class="c"># a가 b 오른쪽</span>
+    <span class="k">if</span> ra &lt; lb: <span class="k">return False</span>   <span class="c"># a가 b 왼쪽</span>
+    <span class="k">if</span> ta &lt; bb: <span class="k">return False</span>   <span class="c"># a가 b 아래</span>
+    <span class="k">if</span> ba &gt; tb: <span class="k">return False</span>   <span class="c"># a가 b 위</span>
+    <span class="k">return True</span>
+
+collision_pairs = {}   <span class="c"># 'boy:ball': [[A들], [B들]]</span>
+<span class="k">def</span> add_collision_pair(group, a, b):
+    <span class="k">if</span> group <span class="k">not in</span> collision_pairs:
+        collision_pairs[group] = [[], []]
+    <span class="k">if</span> a: collision_pairs[group][0].append(a)
+    <span class="k">if</span> b: collision_pairs[group][1].append(b)
+
+<span class="k">def</span> handle_collisions():
+    <span class="k">for</span> group, pairs <span class="k">in</span> collision_pairs.items():
+        <span class="k">for</span> a <span class="k">in</span> pairs[0]:
+            <span class="k">for</span> b <span class="k">in</span> pairs[1]:
+                <span class="k">if</span> collide(a, b):
+                    a.handle_collision(group, b)
+                    b.handle_collision(group, a)</code></pre></div>
+</div>
+</div></section>
+
+<section class="band" id="ai"><div class="wrap">
+<div class="head"><div><h2>인공지능: FSM과 비헤이비어 트리</h2><span class="tag">LEC18</span></div><label class="done"><input type="checkbox" data-k="ai">외웠음</label></div>
+<div class="cols">
+<div>
+<ul class="pts">
+<li>게임 AI 루프: <strong>Sense(감지) → Think(판단) → Act(행동)</strong></li>
+<li><strong>FSM</strong>: 상태와 전이로 행동 표현. 단순하지만 상태가 늘면 전이가 폭발 → HFSM</li>
+<li><strong>BT</strong>: 목표를 작업(Task) 트리로 분해, 재사용·확장 쉬움 (HALO에서 대중화)</li>
+<li>노드 결과: <code>SUCCESS</code>, <code>FAILURE</code>, <code>RUNNING</code> (py_trees는 <code>INVALID</code>도 있음)</li>
+<li><strong>Leaf</strong>: Action(행동, 세 결과 모두 가능), Condition(조건, SUCCESS/FAILURE만)</li>
+<li><strong>Sequence</strong> = AND: 왼쪽부터 실행, 하나라도 FAILURE면 FAILURE, RUNNING이면 거기서 RUNNING</li>
+<li><strong>Selector</strong> = OR: 왼쪽부터 실행, 처음 SUCCESS/RUNNING을 반환, 모두 FAILURE면 FAILURE</li>
+<li><code>bt.tick()</code>: 루트부터 한 번 실행, 보통 <code>update()</code>마다 호출</li>
+<li><code>memory=True</code>: RUNNING이던 자식부터 이어서 / <code>memory=False</code>: 매 tick 첫 자식부터 다시 평가(조건 재확인)</li>
+<li><strong>Blackboard</strong>: 노드끼리 공유하는 데이터, key마다 <code>Access.READ</code>/<code>WRITE</code> 등록</li>
+</ul>
+</div>
+<div>
+<h3>좀비 BT: Chase or Wander</h3>
+<div class="bt">
+<div class="node sel">Selector "Chase or Wander" (memory=False)</div>
+<div class="kids">
+<div class="sub"><div class="node seq">Sequence "Chase" (False)</div>
+<div class="kids"><div class="node leaf">Is Boy Nearby?<br>7m 이내</div><div class="node leaf">Move To Boy</div></div></div>
+<div class="sub"><div class="node seq">Sequence "Wander" (True)</div>
+<div class="kids"><div class="node leaf">Set Random Location</div><div class="node leaf">Move To</div></div></div>
+</div>
+</div>
+<div class="cb"><pre><code><span class="c"># MoveTo: 목표 쪽으로 frame_time 만큼 이동</span>
+dx, dy = z.tx - z.x, z.ty - z.y
+distance = math.hypot(dx, dy)
+<span class="k">if</span> distance &lt; 10: <span class="k">return</span> Status.SUCCESS
+z.dir = math.atan2(dy, dx)            <span class="c"># 라디안</span>
+step = min(distance, RUN_SPEED_PPS * frame_time)
+z.x += step * math.cos(z.dir)
+z.y += step * math.sin(z.dir)
+<span class="k">return</span> Status.RUNNING</code></pre></div>
+</div>
+</div>
+<p class="key warn"><strong>common.py 함정</strong> <code>from common import boy</code>는 import 시점 값(<code>None</code>)을 복사 → 나중에 만든 소년이 안 보임. <code>import common</code> 후 <code>common.boy</code>로 접근해야 함</p>
+<p>py_trees Behaviour 수명: <code>setup()</code> 최초 1회 → <code>initialise()</code> 실행 시작 시 → <code>update()</code> tick마다(결과 반환) → <code>terminate(new_status)</code> 종료·중단 시. Patrol은 위치 리스트를 <code>loc_no = (loc_no + 1) % len(...)</code>로 순환</p>
+<div class="cols">
+<div>
+<h3>FSM vs BT</h3>
+<div class="tw"><table>
+<thead><tr><th></th><th>FSM</th><th>Behavior Tree</th></tr></thead>
+<tbody>
+<tr><td>표현</td><td>상태 + 전이</td><td>목표를 Task 트리로 분해</td></tr>
+<tr><td>장점</td><td>직관적, 구현 쉬움</td><td>모듈화, 재사용, 우선순위 표현 쉬움</td></tr>
+<tr><td>단점</td><td>상태 늘면 전이 폭발</td><td>구조 설계와 디버깅 도구 필요</td></tr>
+<tr><td>실행</td><td>현재 상태의 행동</td><td>매 tick 루트부터 평가</td></tr>
+</tbody></table></div>
+<p>Selector 자식 순서 = <strong>우선순위</strong>. Chase를 앞에 두면 소년이 가까울 때 추적이 배회보다 먼저</p>
+</div>
+<div>
+<h3>py_trees 코드 뼈대</h3>
+<div class="cb"><pre><code>seq = Sequence(<span class="s">'Wander'</span>, memory=<span class="k">True</span>, children=[a1, a2])
+sel = Selector(<span class="s">'Root'</span>, memory=<span class="k">False</span>, children=[seq, b])
+bt = BehaviourTree(sel)
+bt.setup()
+bt.tick()                      <span class="c"># Zombie.update()마다</span>
+
+<span class="c"># Blackboard</span>
+bb = self.attach_blackboard_client(name=name)
+bb.register_key(key=<span class="s">'target'</span>, access=Access.WRITE)
+bb.target = (500, 50)          <span class="c"># 쓰기는 WRITE 등록 필요</span></code></pre></div>
+<p>7m 추적 거리: <code>7.0 * PIXEL_PER_METER</code> ≈ 233px. 도착 판정 10px</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="fsmbt"><div class="wrap">
+<div class="head"><div><h2>시험 집중: 상태 다이어그램 · FSM · BT 개념 정리</h2><span class="tag">LEC12~13, 18</span></div><label class="done"><input type="checkbox" data-k="fsmbt">외웠음</label></div>
+<p class="key warn"><strong>출제 예상</strong> 상태 다이어그램 읽기/그리기, FSM과 BT 비교, Sequence/Selector 결과 추적, memory, 용어 정의가 섞여 나올 가능성이 큼</p>
+
+<h3>1. 상태 다이어그램 구성 요소</h3>
+<div class="tw"><table>
+<thead><tr><th>요소</th><th>모양</th><th>의미</th></tr></thead>
+<tbody>
+<tr><td>상태 State</td><td>둥근 사각형</td><td>객체가 머무는 조건. 같은 입력도 상태마다 반응이 다름</td></tr>
+<tr><td>초기 상태</td><td>검은 점 → 화살표</td><td>시작 상태 (예: IDLE)</td></tr>
+<tr><td>전이 Transition</td><td>화살표</td><td>상태 A에서 상태 B로 이동</td></tr>
+<tr><td>이벤트 Event</td><td>화살표 위 글자</td><td>전이를 일으키는 사건 (키 입력, TIME_OUT)</td></tr>
+<tr><td>Entry / Exit / Do</td><td>상태 안쪽 글자</td><td>들어갈 때 1회 / 나갈 때 1회 / 머무는 동안 계속</td></tr>
+<tr><td>종료 상태</td><td>이중 원</td><td>끝 (게임 캐릭터에는 보통 없음)</td></tr>
+</tbody></table></div>
+
+<h3>2. 그림: 소년 상태 다이어그램</h3>
+<svg viewBox="0 0 640 230" style="width:100%;max-width:640px;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px" role="img" aria-label="IDLE SLEEP RUN 상태 다이어그램">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ar)">
+<path d="M30 60 L70 100"/>
+<path d="M210 90 C260 60 330 60 390 90"/>
+<path d="M390 120 C330 150 260 150 210 120"/>
+<path d="M140 130 L140 175"/>
+<path d="M200 190 C300 215 420 215 470 135"/>
+</g>
+<g fill="currentColor" stroke="none"><circle cx="28" cy="56" r="6"/></g>
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="70" y="80" width="140" height="50" rx="12"/><rect x="390" y="80" width="140" height="50" rx="12"/><rect x="70" y="175" width="140" height="40" rx="12"/>
+</g>
+<g fill="currentColor" text-anchor="middle">
+<text x="140" y="110" font-weight="700">IDLE</text><text x="460" y="110" font-weight="700">RUN</text><text x="140" y="200" font-weight="700">SLEEP</text>
+<text x="300" y="58">좌/우 키 누름</text><text x="300" y="170">좌/우 키 모두 뗌</text>
+<text x="215" y="153" text-anchor="start">5초 경과</text><text x="340" y="228">좌/우 키 누름 (SLEEP→RUN)</text>
+<text x="60" y="35" text-anchor="start">시작</text>
+</g></svg>
+<p>읽는 법: <code>[현재 상태] --이벤트--&gt; [다음 상태]</code>. 위 그림의 SPACE(SLEEP→IDLE, 공 발사)는 생략했으니 실습 코드 전이표와 같이 볼 것</p>
+
+<div class="cols">
+<div>
+<h3>3. FSM 핵심 개념</h3>
+<ul class="pts">
+<li>어느 순간에도 <strong>활성 상태는 딱 하나</strong> (유한 개의 상태)</li>
+<li>구성: 상태 집합 + 이벤트 + 전이 규칙 + 초기 상태</li>
+<li>전이표: <code>{현재상태: {이벤트: 다음상태}}</code> → 화살표 하나 = 표의 한 칸</li>
+<li>표에 없는 (상태, 이벤트) 조합은 <strong>무시</strong>(상태 유지)</li>
+<li>Entry는 들어갈 때 1회(방향·시작시간 설정), Do는 매 프레임(이동·애니메이션), Exit은 나갈 때 1회(정리)</li>
+<li>장점: 직관적, 구현 쉬움 / 단점: 상태가 늘면 전이가 폭발 (N개면 최대 N×(N-1)개)</li>
+<li>해결: <strong>HFSM</strong>(계층형 FSM, 상태 안에 하위 상태 묶기) 또는 BT</li>
+<li>상태 머신 없이 if문만 쓰면 키 조합마다 조건이 얽혀 버그가 늘어남</li>
+</ul>
+</div>
+<div>
+<h3>4. BT 핵심 개념</h3>
+<ul class="pts">
+<li>상태를 기억하지 않고 <strong>매 tick 루트부터</strong> 평가해 지금 할 행동을 고름</li>
+<li>노드 3종: <strong>Composite</strong>(Sequence, Selector), <strong>Leaf</strong>(Action, Condition), (Decorator: 자식 결과를 가공)</li>
+<li>반환: SUCCESS / FAILURE / RUNNING</li>
+<li>Condition은 RUNNING을 반환하지 않음, Action은 셋 다 가능</li>
+<li>자식 순서 = 우선순위 (왼쪽이 높음)</li>
+<li>Blackboard로 노드끼리 데이터 공유</li>
+<li>장점: 모듈화·재사용·우선순위 표현 / 단점: 구조 설계와 디버깅 도구 필요</li>
+</ul>
+</div>
+</div>
+
+<h3>5. Sequence vs Selector 결과 표</h3>
+<div class="tw"><table>
+<thead><tr><th></th><th>Sequence (AND)</th><th>Selector (OR)</th></tr></thead>
+<tbody>
+<tr><td>비유</td><td>"순서대로 전부 해야 함"</td><td>"안 되면 다음 방법"</td></tr>
+<tr><td>자식이 FAILURE</td><td><strong>즉시 FAILURE</strong> (중단)</td><td>다음 자식으로 넘어감</td></tr>
+<tr><td>자식이 SUCCESS</td><td>다음 자식으로 넘어감</td><td><strong>즉시 SUCCESS</strong> (중단)</td></tr>
+<tr><td>자식이 RUNNING</td><td>RUNNING 반환 (거기서 멈춤)</td><td>RUNNING 반환 (거기서 멈춤)</td></tr>
+<tr><td>모든 자식 처리 후</td><td>전부 SUCCESS → SUCCESS</td><td>전부 FAILURE → FAILURE</td></tr>
+<tr><td>조건 검사 용도</td><td>[조건, 행동] 묶기: 조건이 거짓이면 행동 안 함</td><td>[행동1, 행동2, 기본값] 우선순위 선택</td></tr>
+</tbody></table></div>
+
+<h3>6. 결과 추적 연습</h3>
+<div class="cols">
+<div>
+<div class="bt">
+<div class="node sel">Selector A</div>
+<div class="kids">
+<div class="sub"><div class="node seq">Sequence B</div><div class="kids"><div class="node leaf">C1 (Cond)</div><div class="node leaf">Act1</div></div></div>
+<div class="node leaf">Act2</div>
+</div></div>
+</div>
+<div>
+<ul class="pts">
+<li>C1=FAILURE → B는 Act1을 <strong>실행하지 않고</strong> FAILURE → A는 Act2 실행</li>
+<li>C1=SUCCESS, Act1=RUNNING → B=RUNNING → A=RUNNING (Act2는 실행 안 됨)</li>
+<li>C1=SUCCESS, Act1=SUCCESS → B=SUCCESS → A=SUCCESS (Act2 실행 안 됨)</li>
+<li>C1=FAILURE, Act2=FAILURE → A=FAILURE</li>
+</ul>
+</div>
+</div>
+
+<h3>7. memory 차이</h3>
+<div class="tw"><table>
+<thead><tr><th></th><th>memory=False</th><th>memory=True</th></tr></thead>
+<tbody>
+<tr><td>다음 tick 시작점</td><td>항상 첫 자식부터</td><td>RUNNING이던 자식부터 이어서</td></tr>
+<tr><td>앞쪽 조건</td><td>매 tick 다시 확인</td><td>다시 확인 안 함</td></tr>
+<tr><td>수업 예</td><td>Chase: 소년이 멀어지면 바로 추적 중단</td><td>Wander: 목표 정하고 도착할 때까지 유지</td></tr>
+</tbody></table></div>
+
+<h3>8. FSM vs BT 한눈에</h3>
+<div class="tw"><table>
+<thead><tr><th>항목</th><th>FSM</th><th>BT</th></tr></thead>
+<tbody>
+<tr><td>기억</td><td>현재 상태를 기억</td><td>상태 없이 매 tick 루트부터</td></tr>
+<tr><td>변화 방식</td><td>이벤트로 상태 전이</td><td>트리를 훑어 실행할 노드 선택</td></tr>
+<tr><td>우선순위</td><td>전이 조건 곳곳에 흩어짐</td><td>자식 순서로 한눈에 표현</td></tr>
+<tr><td>확장</td><td>상태 추가 시 전이 폭발</td><td>가지(서브트리) 추가·재사용</td></tr>
+<tr><td>수업 예</td><td>Boy IDLE/RUN/SLEEP</td><td>Zombie Chase or Wander</td></tr>
+</tbody></table></div>
+
+<h3>9. 헷갈리기 쉬운 용어</h3>
+<div class="tw"><table>
+<tbody>
+<tr><th>Action vs Condition</th><td>Action은 행동(RUNNING 가능), Condition은 검사(SUCCESS/FAILURE만)</td></tr>
+<tr><th>RUNNING</th><td>아직 끝나지 않음. 다음 tick에도 이어서 실행</td></tr>
+<tr><th>tick</th><td>루트부터 한 번 평가하는 것. <code>bt.tick()</code>을 update()마다 호출</td></tr>
+<tr><th>Event vs State</th><td>이벤트는 순간적 사건(키 누름), 상태는 지속되는 조건(RUN)</td></tr>
+<tr><th>Entry/Exit vs Do</th><td>Entry·Exit은 1회, Do는 머무는 동안 매 프레임</td></tr>
+<tr><th>Sense-Think-Act</th><td>게임 AI 루프: 감지 → 판단 → 행동</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="data"><div class="wrap">
+<div class="head"><div><h2>게임 데이터: 저장과 불러오기</h2><span class="tag">LEC19 실습 코드</span></div><label class="done"><input type="checkbox" data-k="data">외웠음</label></div>
+<div class="cols">
+<div>
+<ul class="pts">
+<li><code>pickle.dump(obj, f)</code> / <code>pickle.load(f)</code>: 파이썬 객체를 바이너리로 저장·복원, 파일은 <code>'wb'</code>/<code>'rb'</code></li>
+<li>이미지, 폰트, 상태 머신은 저장 불가 → <code>__getstate__</code>로 <strong>저장할 값만 dict로</strong>, <code>__setstate__</code>에서 <code>__init__()</code> 후 값 복원</li>
+<li>초기 데이터는 TOML 파일: <code>tomllib.load(f)['zombies']</code> → <code>Zombie(**data)</code>로 키워드 인자 전달</li>
+<li>남이 만든 pickle은 코드 실행 위험 → <code>Unpickler.find_class</code>로 허용 클래스만 복원</li>
+</ul>
+</div>
+<div class="cb"><pre><code><span class="k">def</span> __getstate__(self):
+    <span class="k">return</span> {<span class="s">'x'</span>: self.x, <span class="s">'y'</span>: self.y,
+            <span class="s">'state'</span>: self.state, <span class="s">'ball_count'</span>: self.ball_count}
+<span class="k">def</span> __setstate__(self, saved):
+    self.__init__()                    <span class="c"># 이미지 등 다시 생성</span>
+    self.x, self.y = saved[<span class="s">'x'</span>], saved[<span class="s">'y'</span>]
+    self.machine.set_state(saved[<span class="s">'state'</span>])</code></pre></div>
+</div>
+</div></section>
+
+<section class="band" id="quiz"><div class="wrap">
+<h2>모의 퀴즈</h2>
+<p>답을 고르면 바로 채점과 해설이 나옵니다. 단원을 골라 풀거나 틀린 문제만 다시 볼 수 있습니다.</p>
+<div class="score">
+<label for="qc" class="tag">단원</label><select id="qc"><option value="all">전체</option></select>
+<label class="done"><input type="checkbox" id="qw">틀린 문제만</label>
+<button type="button" id="rs">다시 풀기</button>
+<strong id="sc">0 / 0</strong>
+</div>
+<div class="quiz" id="qz"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+<p>근거: 2DGP-2023184034 저장소 Slides(LEC01~18)와 Labs 코드. PDF 일부 한글은 추출되지 않아 코드와 표준 개념으로 보완함. 교수님이 강조한 부분은 수업 필기와 함께 확인할 것</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* game loop picture */
+const sts=[...document.querySelectorAll('#loop .st')];
+const boy=$('#boy'),field=boy.parentElement,lg1=$('#lg1'),lg2=$('#lg2');
+let tick=0,bx=0,bf=0,last=performance.now(),acc=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+  const dt=(now-last)/1000;last=now;acc+=dt;
+  bx+=90*dt; if(bx>field.clientWidth)bx=-60;
+  boy.style.transform=`translateX(${bx}px)`;
+  if(acc>0.1){acc=0;bf=(bf+1)%8;tick++;
+    sts.forEach((s,i)=>s.classList.toggle('on',i===tick%5));
+    $('#mf').textContent=tick;$('#mb').textContent=bf;
+    const ft=Math.max(dt,0.001);$('#mt').textContent=ft.toFixed(3);$('#mr').textContent=Math.round(1/ft);
+    lg1.setAttribute('y',bf%2?22:23);lg2.setAttribute('y',bf%2?23:22);}
+  requestAnimationFrame(frame);
+}
+if(reduce){sts[1].classList.add('on');boy.style.transform='translateX(40px)'}else requestAnimationFrame(frame);
+
+/* sprite sheet calculator */
+const rows=[300,200,100,0],names={300:'IDLE R',200:'IDLE L',100:'RUN R',0:'RUN L'};
+function sheet(){
+  const f=+$('#fr').value,b=+$('#ac').value;$('#fro').textContent=f;
+  $('#g8').innerHTML=rows.map(r=>`<div class="rl">${r} ${names[r]}</div>`+Array.from({length:8},(_,i)=>`<div class="${r===b&&i===f?'on':''}">${i*100}</div>`).join('')).join('');
+  $('#cd').textContent=`character.clip_draw(${f}*100, ${b}, 100, 100, x, y)\n→ 원본 (${f*100}, ${b}) ~ (${f*100+100}, ${b+100}) 영역\n다음 frame = (${f} + 1) % 8 = ${(f+1)%8}`;
+}
+$('#fr').addEventListener('input',sheet);$('#ac').addEventListener('change',sheet);sheet();
+
+/* speed calculator */
+function speed(){
+  const k=+$('#kmh').value,c=+$('#ppm').value;$('#kmho').textContent=k;$('#ppmo').textContent=c;
+  const ppm=10/(c/100),mpm=k*1000/60,mps=mpm/60,pps=mps*ppm,fps=mps/0.8*5;
+  $('#sp').textContent=`PIXEL_PER_METER = 10 / ${(c/100).toFixed(2)} = ${ppm.toFixed(2)}\nMPM = ${k}×1000/60 = ${mpm.toFixed(2)} m/min\nMPS = ${mps.toFixed(3)} m/s\nPPS = ${pps.toFixed(2)} px/s\n0.016s 프레임 이동 = ${(pps*0.016).toFixed(2)} px\n보폭 0.8m·5프레임 → 초당 ${fps.toFixed(2)} 프레임`;
+}
+$('#kmh').addEventListener('input',speed);$('#ppm').addEventListener('input',speed);speed();
+
+/* progress checkboxes */
+const boxes=[...document.querySelectorAll('.done input')];
+const done=store.get('2dgp-done')||{};
+function prog(){$('#prog').textContent=`외운 단원 ${boxes.filter(b=>b.checked).length}/${boxes.length}`}
+boxes.forEach(b=>{b.checked=!!done[b.dataset.k];b.addEventListener('change',()=>{done[b.dataset.k]=b.checked;store.set('2dgp-done',done);prog()})});prog();
+
+/* copy buttons */
+document.querySelectorAll('.cb').forEach(w=>{const b=document.createElement('button');b.className='cp';b.type='button';b.textContent='복사';
+  b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(w.querySelector('pre').innerText);b.textContent='복사됨'}catch(e){b.textContent='복사 불가'}setTimeout(()=>b.textContent='복사',1200)});w.appendChild(b)});
+
+/* quiz */
+const Q=[
+['파이썬','title = "Python 2D Game Programming" 일 때 title[7:9]는?',["'2D'","'D '","' 2D'","'2D '"],0,'start 7은 포함, stop 9는 미포함 → 인덱스 7, 8'],
+['파이썬','7 // 2, 7 % 2, 2 ** 3 의 결과는?',['3.5, 1, 6','3, 1, 8','3, 0, 8','4, 1, 8'],1,'// 몫, % 나머지, ** 거듭제곱'],
+['파이썬','한 번 만들면 값을 바꿀 수 없는 자료형은?',['list','dict','tuple','set'],2,'tuple은 immutable. 불규칙 스프라이트 프레임 정보 저장에 사용'],
+['파이썬','mins = input() 에 4를 입력하고 mins * 3 을 출력하면?',['12',"'444'",'오류','4'],1,'input은 문자열을 반환, 문자열 * 정수는 반복'],
+['파이썬','올바른 변수 이름은?',['2score','my score','_score','class'],2,'숫자 시작, 공백, 예약어 불가. 밑줄은 가능'],
+['파이썬','x = 5 다음 x = x + 2 를 실행하면 x는?',['5','2','7','오류'],2,'= 는 대입. 오른쪽을 먼저 계산'],
+['파이썬','a = [3, 1, 2]; b = a.sort() 후 b의 값은?',['[1, 2, 3]','[3, 1, 2]','None','오류'],2,'sort()는 원본을 정렬하고 None을 반환'],
+['파이썬','d = {"hp": 10} 에서 d["mp"] 를 읽으면?',['None','0','KeyError','빈 문자열'],2,'없는 키는 KeyError. d.get("mp", 0)이면 기본값'],
+['파이썬','type({}) 의 결과는?',['set','dict','tuple','list'],1,'{}는 빈 딕셔너리, 빈 집합은 set()'],
+['파이썬','원소가 하나인 튜플을 바르게 만든 것은?',['(5)','[5]','(5,)','{5}'],2,'쉼표가 있어야 튜플. (5)는 정수'],
+['파이썬','{1, 2, 3} & {2, 3, 4} 의 결과는?',['{1, 2, 3, 4}','{2, 3}','{1, 4}','오류'],1,'& 교집합, | 합집합, - 차집합'],
+['파이썬','len({1, 2, 2, 3, 3}) 의 값은?',['5','3','2','오류'],1,'집합은 중복 제거'],
+['파이썬','s = "hello" 일 때 s[1:4] 와 s[-1] 은?',["'ell', 'o'","'hel', 'o'","'ell', 'h'","'ello', 'o'"],0,'1부터 4 직전까지, -1은 마지막'],
+['파이썬','s = "game"; s[0] = "G" 를 실행하면?',["'Game'",'TypeError',"'Ggame'",'None'],1,'문자열은 변경 불가'],
+['파이썬','list(range(2, 10, 3)) 의 결과는?',['[2, 5, 8]','[2, 5, 8, 11]','[3, 6, 9]','[2, 3, 4]'],0,'끝 10은 미포함, 간격 3'],
+['파이썬','random.randint(1, 6) 이 반환할 수 있는 값은?',['1~5','0~6','1~6','0~5'],2,'randint는 양 끝 포함'],
+['파이썬','while 반복 안에서 break로 빠져나오면 while의 else 블록은?',['항상 실행','실행 안 됨','두 번 실행','오류'],1,'else는 조건이 거짓이 되어 정상 종료할 때만 실행'],
+['파이썬','return 문이 없는 함수를 호출한 결과값은?',['0','False','None','빈 문자열'],2,'return이 없으면 None 반환'],
+['파이썬','a, b = 1, 2 다음 a, b = b, a 를 실행하면?',['a=1, b=2','a=2, b=1','a=2, b=2','오류'],1,'오른쪽을 먼저 튜플로 만든 뒤 대입 → 교환'],
+['파이썬','if / elif / else 로 연결된 블록 중 실행되는 블록 수는?',['전부','최대 하나','최소 둘','정확히 둘'],1,'처음 참인 조건 하나만 실행'],
+['파이썬','Turtle로 정육각형을 그릴 때 매번 회전할 각도는?',['30','60','90','120'],1,'외각 = 360 / 6'],
+['파이썬','Turtle이 선을 그리지 않고 이동하려면 먼저?',['pendown()','penup()','home()','reset()'],1,'펜을 들면 흔적이 남지 않음'],
+['파이썬','Turtle의 시작 위치와 방향은?',['(0, 0), 위쪽','(0, 0), 오른쪽','왼쪽 아래, 오른쪽','(400, 300), 오른쪽'],1,'중심 원점, 0도(오른쪽)'],
+['개발','커밋의 결과가 남는 곳은?',['GitHub','내 PC의 Git 저장소','e-class','작업 폴더 파일만'],1,'push해야 GitHub에 반영'],
+['개발','fork한 저장소에서 교수자 원본 저장소를 가리키는 원격 이름은 보통?',['origin','upstream','main','head'],1,'origin은 내 원격, upstream은 원본'],
+['개발','VS Code에서 커밋에 포함되는 변경은?',['모든 변경','Staged Changes에 올린 변경','저장 안 한 변경','push한 변경'],1,'staging한 파일만 커밋'],
+['개발','점진적 개발의 순환으로 옳은 것은?',['전부 구현 → 한 번 실행','작은 수정 → 실행 → 확인 → 커밋','커밋 → 구현 → 삭제','push → 수정 → 실행'],1,'확인 가능한 작은 단위로 반복'],
+['개발','파이썬에서 아직 내용이 없는 반복문 본문 자리에 넣는 것은?',['continue','pass','None','return'],1,'pass는 아무 동작도 하지 않는 문장'],
+['개발','중심 (400, 300), 반지름 200, 각도 θ인 원 위의 x좌표는?',['400 + 200·sin θ','400 + 200·cos θ','200 + 400·cos θ','400·cos θ'],1,'y = 300 + 200·sin θ'],
+['개발','LEC09에서 AI가 만든 PRD를 "확정"한다는 의미는?',['승인 버튼 누르기','숫자·파일명·완료 기준이 문서 전체에서 일치하는지 검사','바로 push','커밋 수 확인'],1,'문서 일관성 검사 단계'],
+['pico2d','pico2d 캔버스 좌표계의 원점은?',['왼쪽 위','왼쪽 아래','화면 중앙','오른쪽 아래'],1,'x는 오른쪽, y는 위로 증가'],
+['pico2d','800×600 캔버스 정중앙에 이미지를 그리는 코드는?',['image.draw(0, 0)','image.draw(400, 300)','image.draw(800, 600)','image.draw(300, 400)'],1,'draw의 좌표는 이미지 중심'],
+['pico2d','clear_canvas()와 draw()만 하고 화면에 안 보이는 이유는?',['delay 없음','update_canvas()를 호출하지 않음','close_canvas() 없음','이미지 크기'],1,'백버퍼에 그린 내용을 update_canvas가 화면에 표시'],
+['pico2d','from pico2d import * 대신 import pico2d 를 썼다면 캔버스 열기는?',['open_canvas()','pico2d.open_canvas()','pico2d::open_canvas()','import open_canvas'],1,'모듈 이름을 붙여 호출'],
+['애니메이션','clip_draw(frame*100, 300, 100, 100, x, y)에서 앞의 네 인자는?',['캔버스에 그릴 사각형','원본 이미지에서 잘라낼 사각형(left, bottom, w, h)','확대 비율','회전각과 반전'],1,'뒤 x, y가 캔버스 위치(이미지 중심)'],
+['애니메이션','8프레임 애니메이션에서 frame을 순환시키는 식은?',['frame = frame + 1','frame = (frame + 1) % 8','frame = (frame + 1) // 8','frame = frame % 7 + 1'],1,'0~7 반복'],
+['애니메이션','프레임 폭 100인 시트에서 frame이 3일 때 left 값은?',['3','100','300','400'],2,'left = frame * 100'],
+['애니메이션','높이 400, 프레임 높이 100인 시트에서 "위에서 첫째 행"의 bottom 값은?',['0','100','300','400'],2,'이미지 좌표는 아래가 원점 → 400 - 100'],
+['애니메이션','스프라이트 시트의 일반적인 배치는?',['행 = frame, 열 = action','행 = action, 열 = frame','무작위','한 장에 한 프레임'],1,'한 행이 한 동작'],
+['애니메이션','clip_composite_draw에서 flip 인자 "h"의 의미는?',['상하 반전','좌우 반전','90도 회전','2배 확대'],1,"'v'는 상하, ''는 반전 없음"],
+['애니메이션','시트 전체 폭과 프레임 수(10)로 프레임 폭을 구하는 코드는?',['image.w / 10.0','image.w // 10','image.h // 10','10 // image.w'],1,'정수 픽셀 폭이 필요'],
+['애니메이션','delay 값을 너무 크게 하면?',['너무 빨라짐','동작이 끊겨 보임','이미지가 커짐','오류'],1,'짧으면 너무 빠르고, 길면 끊김'],
+['입력','SDL_MOUSEMOTION의 event.y를 pico2d 좌표로 바꾸는 식은? (높이 HEIGHT)',['event.y','HEIGHT - event.y + 1','HEIGHT - 1 - event.y','event.y - HEIGHT'],2,'SDL은 왼쪽 위 원점이라 y를 뒤집음'],
+['입력','높이 600 캔버스에서 마우스 event.y가 0이면 pico2d y는?',['0','300','599','600'],2,'600 - 1 - 0'],
+['입력','함수 안에서 전역 변수 running = False로 바꾸려면?',['nonlocal running','global running','self.running','아무것도 필요 없음'],1,'선언 없이 대입하면 지역 변수가 새로 생김'],
+['입력','키를 누르고 있는 동안 계속 이동시키는 방법은?',['KEYDOWN에서 x += 10','KEYDOWN/KEYUP으로 dir만 바꾸고 루프에서 x += dir*5','MOUSEMOTION 사용','delay를 줄임'],1,'KEYDOWN은 누를 때 한 번만 발생'],
+['입력','오른쪽·왼쪽 키를 함께 누르고 있을 때 dir 방식의 dir 값은?',['-1','0','1','2'],1,'+1과 -1이 상쇄되어 정지'],
+['입력','어떤 키가 눌렸는지 알려주는 속성은?',['event.type','event.key','event.button','event.x'],1,'event.type은 이벤트 종류'],
+['입력','입력 처리 3단계의 첫 단계는?',['event.key 확인','get_events()로 이벤트 가져오기','event.type 확인','update_canvas'],1,'가져오기 → 종류 → 세부 정보'],
+['오브젝트','클래스로 만든 실체를 부르는 말은?',['모듈','인스턴스','메서드','레이어'],1,'grass = Grass() 는 인스턴스 생성'],
+['오브젝트','객체 생성 시 자동으로 호출되는 메서드는?',['__new__ 만','__init__','update','draw'],1,'생성자에서 속성 초기화'],
+['오브젝트','게임에 필요한 속성과 행위만 뽑아 모델링하는 것은?',['상속','추상화','캡슐화','다형성'],1,'LEC11 핵심 용어'],
+['오브젝트','Boy 11명을 한 줄로 만드는 코드는?',['team = Boy() * 11','team = [Boy() for i in range(11)]','team = [Boy] * 11','team = list(Boy, 11)'],1,'리스트 컴프리헨션'],
+['컨트롤러','Boy 클래스에 image = None 클래스 변수를 두는 이유는?',['객체마다 다른 이미지','이미지를 한 번만 로드해 모든 인스턴스가 공유','pickle 저장','상태 머신 연결'],1,'1000명 생성 시 로딩 1000번을 막음'],
+['컨트롤러','상태에 들어갈 때 한 번 실행되는 동작은?',['Do activity','Exit action','Entry action','Transition'],2,'transitions에서는 on_enter_상태명'],
+['컨트롤러','상태에 머무는 동안 계속 수행되는 동작은?',['Entry action','Exit action','Do activity','Event'],2,'update에서 상태별 처리'],
+['컨트롤러','transitions Machine에서 auto_transitions=False의 효과는?',['전이 금지','to_상태() 자동 전이 함수를 만들지 않음','초기 상태 없음','이벤트 무시'],1,'정의한 전이만 허용'],
+['컨트롤러',"전이 정의에서 'dest': None 은?",['오류','상태를 바꾸지 않고 동작만 실행','초기 상태로','종료'],1,'공 발사처럼 상태 유지'],
+['컨트롤러','IDLE에서 5초 지나 SLEEP으로 갈 때 시간을 재는 pico2d 함수는?',['time.sleep','get_time()','delay()','clock()'],1,'캔버스 연 뒤 경과 초'],
+['컨트롤러','같은 모듈을 여러 번 import 하면 모듈 코드는?',['매번 실행','처음 한 번만 실행','실행 안 됨','오류'],1,'이후 import는 이미 로드된 모듈 사용'],
+['월드','game_world에서 layer 0과 1 중 화면에서 뒤에 깔리는 것은?',['0','1','랜덤','같은 깊이'],0,'0번부터 그리므로 나중에 그린 1이 위에 덮임'],
+['월드','game_world.remove_object로 월드에 없는 객체를 지우면?',['무시','ValueError 발생','None 반환','전체 삭제'],1,"raise ValueError('Cannot delete non existing object')"],
+['월드','공을 전경 레이어에 추가하는 코드는? (0 배경, 1 전경)',['game_world.add_object(ball)','game_world.add_object(ball, 1)','world.append(ball)','game_world.add_objects(ball, 0)'],1,'depth 기본값은 0'],
+['프레임워크','push_mode(pause_mode)를 호출할 때 현재 모드에서 불리는 함수는?',['finish()','pause()','resume()','init()'],1,'현재 모드는 pause되어 스택에 남고 새 모드 init'],
+['프레임워크','change_mode(m)의 동작 순서로 옳은 것은?',['pause → push → init','finish → pop → push → init','finish → pop → resume','init → finish'],1,'이전 모드를 완전히 끝내고 교체'],
+['프레임워크','pop_mode() 후 남은 top 모드에서 호출되는 함수는?',['init()','resume()','pause()','finish()'],1,'중단됐던 모드 재개'],
+['프레임워크','game_framework가 모드를 관리하는 자료구조는?',['큐','스택(리스트)','트리','집합'],1,'top = stack[-1]'],
+['프레임워크','game_framework.quit()의 동작은?',['프로그램 즉시 종료','running = False로 루프 종료','현재 모드 pop','캔버스 닫기'],1,'루프가 끝난 뒤 스택 모드들을 finish'],
+['프레임워크','모드 모듈이 가져야 하는 함수가 아닌 것은?',['init','handle_events','pause','collide'],3,'init, finish, handle_events, update, draw, pause, resume'],
+['시간','frame time이 0.02초면 frame rate는?',['20 fps','50 fps','200 fps','0.02 fps'],1,'frame rate = 1 / frame time'],
+['시간','7 km/h, 10 pixel = 30 cm 일 때 초당 픽셀 속도는 약?',['7 px/s','33 px/s','65 px/s','233 px/s'],2,'7000/3600 = 1.944 m/s × 33.33 px/m ≈ 64.8 px/s'],
+['시간','컴퓨터 성능과 무관하게 같은 속도로 움직이려면?',['x += 10','x += speed * frame_time','delay(0.05) 추가','sync=False'],1,'거리 = 속도 × 시간'],
+['시간','time.time()이 반환하는 값은?',['캔버스 연 뒤 경과 초','1970-01-01 0시(Unix epoch)부터 경과 초','현재 프레임 번호','밀리초 정수'],1,'get_time()과 구분'],
+['시간','open_canvas(..., sync=True) 의 효과는?',['멀티스레드','모니터 수직동기로 약 60fps 제한','frame_time 0 고정','소리 동기화'],1,'화면 주사율에 맞춤'],
+['시간','frame을 시간 기반 실수로 바꾼 뒤 clip_draw에서 int(frame)을 쓰는 이유는?',['속도 향상','잘라낼 위치는 정수 픽셀이어야 함','반올림 방지','오류 무시'],1,'frame * 100 위치를 정수로'],
+['시간','중력 9.8 m/s²를 10px = 30cm 기준 픽셀로 바꾸면 약?',['9.8','33.3','326.7','980'],2,'9.8 × 33.33'],
+['충돌','AABB 충돌 검사에서 "충돌 아님"으로 즉시 판정하는 조건은?',['left_a > right_b','left_a < right_b','top_a > bottom_b','right_a > left_b'],0,'a의 왼쪽이 b의 오른쪽보다 오른쪽이면 안 겹침'],
+['충돌','객체 n개를 모두 서로 검사하면 쌍의 개수는?',['n','2n','n(n-1)/2','n²'],2,'nC2, O(n²) → 충돌 그룹으로 줄임'],
+['충돌','for ball in balls: 안에서 balls.remove(ball)을 하면?',['정상 동작','일부 원소를 건너뜀 → balls[:]로 복사본 순회','즉시 오류','무한 루프'],1,'순회 중 리스트가 줄어 인덱스가 밀림'],
+['충돌','get_bb()가 반환하는 값의 순서는?',['x, y, w, h','left, bottom, right, top','left, top, right, bottom','cx, cy, r'],1,'draw_rectangle(*self.get_bb())로 표시'],
+['충돌','두 원이 충돌하는 조건은?',['중심 거리 > r1 + r2','중심 거리 <= r1 + r2','r1 == r2','중심 x가 같음'],1,'제곱끼리 비교하면 sqrt 생략 가능'],
+['충돌',"add_collision_pair('boy:ball', boy, None) 에서 None의 의미는?",['오류','B쪽에는 추가할 객체 없음','삭제','전체 객체'],1,'공은 나중에 None, ball로 따로 등록'],
+['충돌','겹쳤는지 판단하는 것과 겹친 뒤 반응하는 것을 각각 부르는 말은?',['충돌 응답 / 충돌 검사','충돌 검사 / 충돌 처리(응답)','트리거 / 레이어','렌더 / 업데이트'],1,'detection과 handling(response)'],
+['충돌','객체를 삭제할 때 월드에서만 지우고 충돌 그룹에 남겨두면?',['문제 없음','사라진 객체와 계속 충돌 검사됨','자동 삭제','오류 즉시 발생'],1,'remove_collision_object도 함께 호출'],
+['AI','게임 AI의 기본 루프는?',['Init → Draw','Sense → Think → Act','Load → Save','Event → Render'],1,'감지 → 판단 → 행동'],
+['AI','Sequence 노드의 자식 중 하나가 FAILURE면?',['다음 자식 계속 실행','Sequence가 FAILURE','Sequence가 SUCCESS','RUNNING'],1,'Sequence = AND'],
+['AI','Selector 첫 자식이 SUCCESS면?',['다음 자식도 실행','즉시 SUCCESS 반환, 나머지 실행 안 함','FAILURE','RUNNING'],1,'Selector = OR'],
+['AI','Selector의 모든 자식이 FAILURE면?',['SUCCESS','FAILURE','RUNNING','INVALID'],1,'하나도 성공 못함'],
+['AI','Condition 노드가 반환할 수 있는 값은?',['SUCCESS, FAILURE','RUNNING만','SUCCESS, RUNNING','세 가지 모두'],0,'조건은 바로 참/거짓이 정해짐'],
+['AI','RUNNING의 의미는?',['실패','아직 작업 중, 다음 tick에 계속','완료','초기화 전'],1,'MoveTo가 도착 전이면 RUNNING'],
+['AI','Chase 시퀀스에 memory=False를 쓰는 이유는?',['메모리 절약','매 tick 조건(소년이 가까운가)을 처음부터 다시 확인','RUNNING 유지','Blackboard 공유'],1,'멀어지면 바로 Wander로 넘어가야 함'],
+['AI','Wander 시퀀스에 memory=True를 쓰는 이유는?',['조건 재검사','Move To가 RUNNING이면 다음 tick에 이어서 실행(목표 유지)','속도 향상','오류 방지'],1,'False면 매 tick 새 랜덤 목표를 고름'],
+['AI','from common import boy가 문제인 이유는?',['문법 오류','import 시점 값(None)이 복사되어 이후 갱신이 안 보임','속도 저하','순환 import'],1,'import common 후 common.boy 사용'],
+['AI','Blackboard의 target에 값을 쓰려면 key를 어떻게 등록해야 하나?',['Access.READ','Access.WRITE','등록 불필요','global 선언'],1,'읽기만 하면 READ'],
+['AI','목표 방향 각도를 구할 때 쓰는 함수는?',['math.hypot(dy, dx)','math.atan2(dy, dx)','math.tan(dx)','math.cos(dy)'],1,'거리는 hypot, 이동은 cos/sin'],
+['AI','Selector("Chase or Wander")에서 Chase를 앞에 둔 의미는?',['무작위','Chase가 더 높은 우선순위','Wander가 먼저 실행','둘 동시 실행'],1,'왼쪽 자식부터 평가'],
+['AI','FSM의 대표적인 단점은?',['구현 불가','상태가 많아지면 전이가 폭발적으로 늘어남','실행 불가','반복 불가'],1,'그래서 HFSM, BT 사용'],
+['데이터','pickle로 Boy를 저장할 때 이미지를 빼고 필요한 값만 남기는 메서드는?',['__init__','__getstate__','__repr__','__del__'],1,'복원은 __setstate__'],
+['데이터','pickle.dump로 파일을 열 때 모드는?',["'r'","'w'","'wb'","'a'"],2,'바이너리 쓰기, 읽기는 rb'],
+['데이터','TOML의 dict 하나를 Zombie(name=..., x=...)로 넘기는 문법은?',['Zombie(*data)','Zombie(**data)','Zombie(data[])','Zombie(&data)'],1,'** 는 dict를 키워드 인자로 풀기'],
+['데이터','남이 만든 pickle 파일을 그대로 load하면 위험한 이유는?',['느려서','임의 코드가 실행될 수 있어서','용량이 커서','텍스트라서'],1,'find_class로 허용 클래스만 복원'],
+['FSM·BT','상태 다이어그램에서 화살표 위에 적는 것은?',['상태 이름','전이를 일으키는 이벤트(조건)','변수 값','파일명'],1,'화살표 = 전이, 글자 = 이벤트'],
+['FSM·BT','상태 다이어그램에서 검은 점에서 나오는 화살표가 가리키는 것은?',['종료 상태','초기 상태','이벤트','Do activity'],1,'시작 상태 표시'],
+['FSM·BT','Entry action이 실행되는 시점은?',['상태에 있는 동안 매 프레임','상태에 들어갈 때 한 번','상태를 나갈 때 한 번','프로그램 종료 시'],1,'나갈 때는 Exit, 머무는 동안은 Do'],
+['FSM·BT','FSM에서 어느 순간에 활성인 상태의 개수는?',['0개','정확히 1개','2개 이상','상태 수만큼'],1,'한 번에 하나의 상태'],
+['FSM·BT','전이표에 없는 (상태, 이벤트) 조합이 들어오면?',['예외 발생','무시되고 상태 유지','초기 상태로 복귀','종료'],1,'정의한 전이만 동작'],
+['FSM·BT','FSM의 전이 폭발을 줄이는 방법으로 알맞은 것은?',['상태를 더 늘린다','HFSM 또는 BT 사용','if문으로 바꾼다','전이를 숨긴다'],1,'계층형 FSM, 행동 트리'],
+['FSM·BT','Sequence의 자식 중 하나가 FAILURE를 반환하면?',['다음 자식 실행','즉시 FAILURE 반환하고 중단','SUCCESS 반환','RUNNING 반환'],1,'Sequence는 AND'],
+['FSM·BT','Selector의 자식 중 하나가 SUCCESS를 반환하면?',['다음 자식 실행','즉시 SUCCESS 반환하고 중단','FAILURE 반환','처음부터 다시'],1,'Selector는 OR, 처음 성공에서 멈춤'],
+['FSM·BT','Sequence가 SUCCESS를 반환하려면?',['자식 하나가 SUCCESS','모든 자식이 SUCCESS','마지막 자식만 SUCCESS','RUNNING 자식 존재'],1,'AND'],
+['FSM·BT','Selector가 FAILURE를 반환하는 경우는?',['첫 자식이 FAILURE','모든 자식이 FAILURE','마지막 자식이 SUCCESS','자식이 RUNNING'],1,'하나도 성공하지 못함'],
+['FSM·BT','Condition 노드가 반환할 수 없는 값은?',['SUCCESS','FAILURE','RUNNING','모두 가능'],2,'조건 검사는 즉시 결과가 나옴'],
+['FSM·BT','Selector[ Sequence[Cond=FAILURE, Act1], Act2 ]에서 실행되는 행동은?',['Act1만','Act2만','Act1, Act2 모두','없음'],1,'Cond 실패 → Sequence 실패 → Act2'],
+['FSM·BT','Sequence[Cond=SUCCESS, Act=RUNNING]의 결과는?',['SUCCESS','FAILURE','RUNNING','INVALID'],2,'RUNNING 자식이 있으면 RUNNING'],
+['FSM·BT','memory=False인 Sequence의 특징은?',['RUNNING 자식부터 이어서 실행','매 tick 첫 자식부터 다시 평가','한 번만 실행','Blackboard 사용'],1,'조건을 매번 재확인'],
+['FSM·BT','FSM과 BT의 차이로 옳은 것은?',['BT가 현재 상태를 기억한다','FSM은 현재 상태를 기억하고 BT는 매 tick 루트부터 평가','둘은 같다','FSM에는 우선순위가 없다'],1,'핵심 차이'],
+['FSM·BT','BT에서 자식 노드의 왼쪽→오른쪽 순서가 뜻하는 것은?',['실행 시간','우선순위','메모리 크기','깊이'],1,'왼쪽이 높은 우선순위'],
+['FSM·BT','게임 AI의 기본 루프 순서는?',['Act → Think → Sense','Sense → Think → Act','Think → Sense → Act','Sense → Act → Think'],1,'감지, 판단, 행동'],
+['FSM·BT','상태 다이어그램에서 Do activity는?',['들어갈 때 한 번','상태에 있는 동안 계속 수행','나갈 때 한 번','전이 조건'],1,'update마다 반복']
+];
+const ans=store.get('2dgp-quiz2')||{};
+let cat='all',wrong=false;
+const cats=[...new Set(Q.map(q=>q[0]))];
+$('#qc').insertAdjacentHTML('beforeend',cats.map(c=>`<option value="${c}">${c} (${Q.filter(q=>q[0]===c).length})</option>`).join(''));
+function esc(t){return t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function score(){const n=Object.keys(ans).length,c=Object.entries(ans).filter(([i,a])=>Q[i]&&Q[i][3]===a).length;$('#sc').textContent=`${c} / ${n} 정답 (전체 ${Q.length}문항)`}
+function quiz(){
+  const list=Q.map((q,i)=>[q,i]).filter(([q,i])=>(cat==='all'||q[0]===cat)&&(!wrong||(i in ans&&ans[i]!==q[3])));
+  $('#qz').innerHTML=list.length?list.map(([q,i])=>`<div class="q${i in ans?' ans':''}" data-i="${i}"><p>${i+1}. <span class="tag">[${esc(q[0])}]</span> ${esc(q[1])}</p><div class="opts">${q[2].map((o,j)=>{let c='';if(i in ans){if(j===q[3])c='ok';else if(j===ans[i])c='no'}return `<button type="button" data-j="${j}" class="${c}">${esc(o)}</button>`}).join('')}</div><div class="ex">${i in ans?(ans[i]===q[3]?'정답. ':'오답. '):''}${esc(q[4])}</div></div>`).join(''):'<p class="tag">해당하는 문제가 없습니다.</p>';
+  score();
+}
+$('#qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.q').dataset.i;if(i in ans)return;ans[i]=+b.dataset.j;store.set('2dgp-quiz2',ans);quiz()});
+$('#rs').addEventListener('click',()=>{for(const k in ans)if(cat==='all'||Q[k][0]===cat)delete ans[k];store.set('2dgp-quiz2',ans);quiz()});
+$('#qc').addEventListener('change',e=>{cat=e.target.value;quiz()});
+$('#qw').addEventListener('change',e=>{wrong=e.target.checked;quiz()});
+quiz();
+}
+</script>
+</body>
+</html>
